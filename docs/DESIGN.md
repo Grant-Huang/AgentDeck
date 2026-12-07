@@ -43,7 +43,7 @@ flowchart TB
 | 里程碑 M0～M5 | 实施阶段，定义见 MOM_DESK“验收与演进”；与级别无关 |
 | W-A～W-D | 验证车间：W-A CNC 离散机台，W-B 机加线，W-C 装配，W-D SMT（MOM_DESK） |
 
-**范围（草案）**：M0～M1 只做内置执行者（General、Reviewer）、MOM 模式、仿真世界 W-A 和人凭证隔离，以完成 S1→S2 预警维修决策闭环为目标。其余能力（ACP / CLI / A2A / 节点、模板生命周期、内省与提醒、语音等）按 PRODUCT CH-P9 先用登记过的 Mock，进入对应里程碑前不实现；各自所属里程碑见 OPEN_ISSUES。
+**范围（草案）**：M0～M1 只做内置执行者（General、Reviewer）、MOM 模式、仿真世界 W-A 和人凭证隔离，以完成 S1→S2 预警维修决策闭环为目标。M1 场景打通后，逐个实现三项：ACP / CLI / A2A / 节点接入、模板生命周期、内省与提醒，次序待定。语音暂缓，不设计。未实现部分按 PRODUCT CH-P9 先用登记过的 Mock。
 
 ## 桌面与业务模式
 
@@ -87,7 +87,7 @@ MOM 通过 World Adapter 执行 Observe → Propose → 人批准 → Execute �
 
 ### 模型调用
 
-判断、路由、工具调用和审查使用结构化 JSON：提取 JSON → 格式校验 → 业务校验 → 带错误反馈重试（默认 2 次）→ 明确失败。支持 json_schema、json_object、prompt_only；使用扁平必填字段及封闭枚举。判断与回答可分别配置模型。后端支持槽位调度、上下文预算裁剪、限速退避、熔断和截断重试。
+判断、路由、工具调用和审查使用结构化 JSON：提取 JSON → 格式校验 → 业务校验 → 带错误反馈重试（默认 2 次）→ 明确失败。支持 json_schema、json_object、prompt_only；使用扁平必填字段及封闭枚举。判断与回答可分别配置模型。后端支持槽位调度、上下文预算裁剪、限速退避、熔断和截断重试。LLM 使用云端服务（decisions/007）。
 
 ## 任务执行与协作契约
 
@@ -211,9 +211,9 @@ General 通过结构化 action（tool_call / final）循环调用工具。研究
 
 ## 工程结构与数据
 
-Rust 后端、React + TypeScript 前端、SQLite 持久化、HTTP API 与 SSE。依赖方向 `server → runtime → agents → llm → core`，node 依赖 agents，observe 为共用日志模块；DES 为独立仿真内核。
+Rust 后端、React + TypeScript 前端、SQLite 持久化、HTTP API 与 SSE。桌面外壳是浏览器打开的本机网页，不做打包应用（decisions/008）。依赖方向 `server → runtime → agents → llm → core`，node 依赖 agents，observe 为共用日志模块；DES 为独立仿真内核。
 
-主库保存 conversations、messages、tasks、events、route_logs、nodes、routing_feedback、agent_admission、admission_events，以及桌面审批、证据授权、提醒、记忆、草稿、语音和内省数据。tasks 保存 parent_id、执行资料快照、路由、结果、审查及上下文。messages.card_json 保存卡片，确认凭证不进入模型历史。不同模式使用独立数据库。schema 自动升级；发现更新版本数据库时警告并限制新表写入。
+主库保存 conversations、messages、tasks、events、route_logs、nodes、routing_feedback、agent_admission、admission_events，以及桌面审批、证据授权、提醒、记忆、草稿和内省数据。tasks 保存 parent_id、执行资料快照、路由、结果、审查及上下文。messages.card_json 保存卡片，确认凭证不进入模型历史。不同模式使用独立数据库。schema 自动升级；发现更新版本数据库时警告并限制新表写入。
 
 主要 API：`/api/conversations`、`/api/conversations/{id}/messages`、`/api/tasks`、`/api/tasks/{id}/{cancel|approve|review-verdict}`、`/api/events`、`/api/agents`、`/api/agents/{catalog|probe|diagnose|config|proposals}`、`/api/nodes`、`/api/diagnostics`；其他能力按 `/api/capabilities`、`/api/admission`、`/api/introspection`、`/api/desktop`、`/api/mom`、`/api/world` 分组。错误统一返回说明与错误码。
 
