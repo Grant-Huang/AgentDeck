@@ -101,7 +101,7 @@ flowchart LR
 
 ## Agent 辅助建厂
 
-入口：桌面不设“仿真实验”入口（decisions/006），工厂库与建厂的承载位置待定，见 OPEN_ISSUES A14。
+入口：桌面不设“仿真实验”入口（decisions/006），运行控制放后台（decisions/012），工厂库与建厂的界面后移。
 
 ```mermaid
 sequenceDiagram
