@@ -1,0 +1,258 @@
+schema_version = 1
+status = "draft"   # 草案：由 ROADMAP 与 M1_SCENARIOS 派生，未经逐条确认；全部 planned，尚无任何测试
+milestone = "M1"
+
+[[feature]]
+id = "AD-F01"
+name = "骨架与人凭证登录"
+source = "ROADMAP M1 目标 1、验收 4"
+status = "planned"
+
+[[feature]]
+id = "AD-F02"
+name = "世界绑定、指纹对齐与只读观察（World Adapter）"
+source = "SIM_WORLD_FRAMEWORK 运行契约；CONNECTOR_STANDARD"
+status = "planned"
+
+[[feature]]
+id = "AD-F03"
+name = "厂况：设备矩阵、世界时钟、仿真标识"
+source = "MOM_DESK 首页；decisions/014"
+status = "planned"
+
+[[feature]]
+id = "AD-F04"
+name = "事件分级与案例生命周期（含搁置、忽略）"
+source = "MOM_DESK 案例生命周期；decisions/015、028"
+status = "planned"
+
+[[feature]]
+id = "AD-F05"
+name = "候选方案与批准卡"
+source = "MOM_DESK 快速响应；DESIGN 审批"
+status = "planned"
+
+[[feature]]
+id = "AD-F06"
+name = "批准有效期与执行前前提复核"
+source = "decisions/010"
+status = "planned"
+
+[[feature]]
+id = "AD-F07"
+name = "Execute、回读核验与动作账本"
+source = "decisions/011、018"
+status = "planned"
+
+[[feature]]
+id = "AD-F08"
+name = "冲突裁决（同对象争用）"
+source = "decisions/017"
+status = "planned"
+
+[[feature]]
+id = "AD-F09"
+name = "人的决策留痕（原因类别加依据）"
+source = "decisions/021、030、032"
+status = "planned"
+
+[[feature]]
+id = "AD-F10"
+name = "常驻会话与路由"
+source = "DESIGN；PRODUCT CH-U1"
+status = "planned"
+
+[[feature]]
+id = "AD-F11"
+name = "运营分析（固定代码、口径版本）"
+source = "decisions/023、031；M1_SCENARIOS 第 3 节"
+status = "planned"
+
+[[feature]]
+id = "AD-F12"
+name = "精益分析三项（停机损失、瓶颈、换型）"
+source = "ROADMAP M1"
+status = "planned"
+
+[[feature]]
+id = "AD-F13"
+name = "图表能力卡与渲染"
+source = "decisions/035"
+status = "planned"
+
+[[feature]]
+id = "AD-F14"
+name = "班次交接报告"
+source = "ROADMAP M1 目标 4"
+status = "planned"
+
+[[feature]]
+id = "AD-F15"
+name = "能力目录与缺口报告卡、缺口台账"
+source = "MOM_DESK 能力目录；decisions/034"
+status = "planned"
+
+[[feature]]
+id = "AD-F16"
+name = "后台本机管理命令（口令）"
+source = "decisions/012、016"
+status = "planned"
+
+[[feature]]
+id = "AD-F17"
+name = "预热与 7 虚拟天连续运行"
+source = "decisions/027、029"
+status = "planned"
+
+[[feature]]
+id = "AD-F18"
+name = "Mock 顶替登记与 MOM-MCP 拉动清单"
+source = "ROADMAP M1 验收 11"
+status = "planned"
+
+[[case]]
+id = "M1-AC01"
+name = "ROADMAP M1 验收 1：浏览器走通首页到关闭，覆盖全部必做场景"
+features = ["AD-F03", "AD-F04", "AD-F05", "AD-F07"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "M1-AC02"
+name = "验收 2 可对比：预防维修对不处理；改派对不改派"
+features = ["AD-F05", "AD-F07", "AD-F17"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "M1-AC03"
+name = "验收 3 可重放：同场景、同种子、同决策，结果一致"
+features = ["AD-F02", "AD-F07", "AD-F17"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "M1-AC04"
+name = "验收 4 批准只能由人做；无口令的后台命令被拒绝"
+features = ["AD-F01", "AD-F07", "AD-F16"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "M1-AC05"
+name = "验收 5 三条保护路径：过期不执行；前提变了作废；争用须人裁决并写依据"
+features = ["AD-F06", "AD-F08", "AD-F09"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "M1-AC06"
+name = "验收 6 决策留痕完整"
+features = ["AD-F09"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "M1-AC07"
+name = "验收 7 分析一致：两次逐位一致、不调用模型、与来源账对账误差为 0"
+features = ["AD-F11", "AD-F12", "AD-F13"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "M1-AC08"
+name = "验收 8 缺口：关闭字段后给缺口卡；台账去重"
+features = ["AD-F15"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "M1-AC09"
+name = "验收 9 连续运行 7 虚拟天，案例不积压"
+features = ["AD-F17", "AD-F04"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "M1-AC10"
+name = "验收 10 界面约束：窗口不滚动、输入框可见、处处可辨仿真"
+features = ["AD-F03", "AD-F10"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "M1-AC11"
+name = "验收 11 Mock 登记对应 MOM-MCP 交付编号"
+features = ["AD-F18"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "A1"
+name = "部件预警：预防维修或推迟或降负荷"
+features = ["AD-F04", "AD-F05", "AD-F07"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "A2"
+name = "机床故障：维修或改派"
+features = ["AD-F04", "AD-F05", "AD-F07"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "B1"
+name = "缺料：先做能做的、催料（催料为缺口）"
+features = ["AD-F04", "AD-F05", "AD-F15"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "C1"
+name = "首件不合格：扣留、复检、返工"
+features = ["AD-F04", "AD-F05", "AD-F07"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "D1"
+name = "急单插入：调整优先级"
+features = ["AD-F04", "AD-F05", "AD-F07"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "E1"
+name = "叠加：预防维修与急单争用同一设备"
+features = ["AD-F08", "AD-F09"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "E2"
+name = "叠加：故障改派且目标机床缺料"
+features = ["AD-F06", "AD-F05"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "F1"
+name = "交接班报告"
+features = ["AD-F14"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "G1"
+name = "问：今天为什么没达成"
+features = ["AD-F10", "AD-F11", "AD-F12", "AD-F13"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
+
+[[case]]
+id = "G3"
+name = "问：数据里没有的问题，给缺口卡"
+features = ["AD-F15", "AD-F10"]
+tests = {}   # 实现前先登记；此处留空即“缺测试”，校验脚本会提示
+status = "planned"
