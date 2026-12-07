@@ -1,6 +1,6 @@
 # 路线图 M1～M4（草案）
 
-状态：草案，待用户确认。术语见 [GLOSSARY.md](GLOSSARY.md)。M1 的场景和分析细节见 [M1_SCENARIOS.md](M1_SCENARIOS.md)。
+状态：M1 选 W-A、里程碑重排已确认（decisions/026）；其余为草案。术语见 [GLOSSARY.md](GLOSSARY.md)。M1 的场景和分析细节见 [M1_SCENARIOS.md](M1_SCENARIOS.md)。
 
 ## 原则
 

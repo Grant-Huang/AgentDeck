@@ -1,6 +1,6 @@
 # M1 场景与分析设计（草案）
 
-状态：草案，待用户确认。M1 只用一个车间：W-A（精密零件加工车间）。本文只写 M1 的内容，里程碑总览见 [ROADMAP.md](ROADMAP.md)，术语见 [GLOSSARY.md](GLOSSARY.md)。
+状态：M1 选 W-A 已确认（decisions/026）；场景矩阵与分析口径仍为草案。M1 只用一个车间：W-A（精密零件加工车间）。本文只写 M1 的内容，里程碑总览见 [ROADMAP.md](ROADMAP.md)，术语见 [GLOSSARY.md](GLOSSARY.md)。
 
 ## 1. 为什么 M1 选 W-A
 
@@ -73,7 +73,7 @@ W-A 是"作业车间"：多品种小批量，一个零件要跨好几台不同�
 
 ## 4. 拉动 MOM-MCP 的需求清单
 
-这是 M1 对 MOM-MCP 的"点单"。没交付之前，按 PRODUCT CH-P9 用登记过的 Mock 顶替，并记入清单。
+这是 M1 对 MOM-MCP 的"点单"。已整理成正式设计要求，提交为 [Grant-Huang/MOM-MCP#248](https://github.com/Grant-Huang/MOM-MCP/pull/248)（`docs/AGENTDECK_M1_REQUESTS.md`，共 R1～R10，另含预热两档颗粒度），以它为准。没交付之前，按 PRODUCT CH-P9 用登记过的 Mock 顶替，并记入清单。
 
 | # | 需要 MOM-MCP 提供 | 对应其派工单 | 卡住哪些 M1 内容 |
 |---|---|---|---|
