@@ -74,10 +74,10 @@ flowchart LR
 | 推进 | 宿主调用 `advance_to(run_id, t)` 幂等推进至绝对分钟，每分钟一个提交单元 |
 | 快照 | 预热结束自动保存；从快照创建新运行不修改原快照 |
 | 投递 | 仅演示段 `t ≥ delivery_from_minute` 向 MOM 投递；实验、预热、重跑均不投递 |
-| 控制权 | 运行控制、重置、启用只接受人的浏览器凭证；Agent 工具面不提供这些操作 |
+| 控制权 | 运行控制、重置、启用只接受人的凭证：后台本机管理命令须输入与桌面登录相同的口令（decisions/016）；Agent 工具面不提供这些操作 |
 | 语义 | 程序按本体概念判断；无映射证据标 `unmapped`；界面使用客户叫法 |
 | 版本留痕 | 时间线记录运行使用的全部版本，回放按原版本解释 |
-| 审批时限 | `pending_approvals` 为全部待批准卡；`expiring_approvals` 为当前速度下现实 60 秒内过期的卡；每项含 `case_id`、`title`、`expires_in_minutes`（剩余虚拟分钟）；调速确认由界面依据全部待批准卡计算 |
+| 审批时限 | `pending_approvals` 为全部待批准卡；`expiring_approvals` 为当前速度下现实 60 秒内过期的卡；每项含 `case_id`、`title`、`expires_in_minutes`（剩余虚拟分钟）；调速确认由后台命令依据全部待批准卡计算并要求确认 |
 
 ## 可演示工厂标准
 
