@@ -93,6 +93,52 @@ paths:
                 $ref: "#/components/schemas/AuthStatusResponse"
         default:
           $ref: "#/components/responses/Error"
+  /api/chat/messages:
+    get:
+      summary: 常驻会话的全部消息（没有会话则建一个空会话）
+      operationId: getChatMessages
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessagesResponse"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      summary: 发一条消息，等完整回答后一次性返回（非流式）
+      operationId: sendChatMessage
+      description: 只发送会话里的对话文字，不夹带业务数据；模型失败时用户消息保留，错误按统一错误码返回
+      requestBody:
+        $ref: "#/components/requestBodies/ChatSend"
+      responses:
+        "200":
+          description: 成功，回答已入库
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessageResponse"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/chat/messages/stream:
+    post:
+      summary: 发一条消息，以 SSE 流式返回回答（事件 delta / done / error）
+      operationId: sendChatMessageStream
+      description: |
+        delta 事件带 {"text": "…"}；done 事件带 {"message": ChatMessage}；
+        error 事件带统一错误格式（code + message）。失败时不编造部分回答，也不发 done。
+      requestBody:
+        $ref: "#/components/requestBodies/ChatSend"
+      responses:
+        "200":
+          description: SSE 流（text/event-stream）
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        default:
+          $ref: "#/components/responses/Error"
 components:
   requestBodies:
     Passphrase:
@@ -106,6 +152,17 @@ components:
               passphrase:
                 type: string
                 description: 口令（8～256 个字符）；只在请求里出现，服务端只存哈希
+    ChatSend:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [content]
+            properties:
+              content:
+                type: string
+                description: 用户输入的对话文字（1～4000 字符）；只含用户输入，不夹带业务数据
   responses:
     Error:
       description: 失败（统一错误格式）
@@ -174,3 +231,46 @@ components:
         message:
           type: string
           description: 人能读懂的说明
+    ChatMessage:
+      type: object
+      required: [id, role, content, created_at]
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+          description: 对话文字本身；不包含业务数据
+        created_at:
+          type: integer
+          description: Unix 秒
+    ChatMessagesResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [messages]
+          properties:
+            messages:
+              type: array
+              items:
+                $ref: "#/components/schemas/ChatMessage"
+    ChatMessageResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [message]
+          properties:
+            message:
+              $ref: "#/components/schemas/ChatMessage"

@@ -14,7 +14,13 @@ mock = ""  # 用 Mock 顶替的 MOM-MCP 能力；空表示无
 user_decides = [
   "使用哪家云端模型与密钥如何提供（密钥不得进仓库）",
 ]
-scope = []   # 可改范围；01 合并、目录结构确认后补全，且必须在开工前补好
+scope = [   # 可改范围（按 01 的目录约定）；共享登记点（路由、迁移、契约、依赖、错误码）可按“只追加”改，不用列出
+  "server/src/features/chat/**",
+  "server/tests/chat*.rs",
+  "web/src/features/chat/**",
+  "web/tests/chat*.spec.ts",
+  "README.md",   # 只追加：模型接口的环境变量说明
+]
 escalate_if = [
   "需要把仿真之外的真实工厂数据或员工信息发给云端模型时：停下（外发脱敏属 M2，decisions/013）",
   "模型密钥需要写进仓库或日志时（绝对禁止）",

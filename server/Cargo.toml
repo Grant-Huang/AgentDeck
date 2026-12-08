@@ -18,6 +18,11 @@ argon2 = "0.5"
 getrandom = "0.3"
 # 会话令牌入库前先取 SHA-256，库泄露也拿不到可用凭证
 sha2 = "0.10"
+# 云端模型调用（工单 15）：OpenAI 兼容接口；rustls 免去系统 OpenSSL 依赖；stream 用于流式回答
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+# SSE 流解析用的 Stream 工具；tokio-stream 把 mpsc 接收端转成 axum SSE 需要的 Stream
+futures-util = "0.3"
+tokio-stream = { version = "0.1", features = ["sync"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

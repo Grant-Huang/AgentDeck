@@ -2,6 +2,7 @@
 import { AuthGate } from "./features/auth/AuthGate";
 import { DesktopHome } from "./features/auth/DesktopHome";
 import { HealthPanel } from "./features/health/HealthPanel";
+import { ChatBox } from "./features/chat/ChatBox";
 
 export function App() {
   return (
@@ -10,6 +11,7 @@ export function App() {
       <HealthPanel />
       <AuthGate>
         <DesktopHome />
+        <ChatBox />
       </AuthGate>
     </main>
   );

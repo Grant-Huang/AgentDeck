@@ -34,11 +34,15 @@ pub enum ErrorCode {
     AuthAlreadySet,
     /// 请求的 Origin 不合法或缺失（工单 02）
     AuthOrigin,
+    /// 模型接口未配置：缺环境变量（工单 15）
+    ModelNotConfigured,
+    /// 云端模型请求失败或返回错误（工单 15）
+    ModelUpstream,
 }
 
 impl ErrorCode {
     /// 全部错误码，登记表的“唯一对照物”。
-    pub const ALL: [ErrorCode; 11] = [
+    pub const ALL: [ErrorCode; 13] = [
         ErrorCode::RouteNoAgent,
         ErrorCode::HttpHost,
         ErrorCode::BadRequest,
@@ -50,6 +54,8 @@ impl ErrorCode {
         ErrorCode::AuthNotSet,
         ErrorCode::AuthAlreadySet,
         ErrorCode::AuthOrigin,
+        ErrorCode::ModelNotConfigured,
+        ErrorCode::ModelUpstream,
     ];
 
     /// 错误码字符串（对外可见）。
@@ -66,6 +72,8 @@ impl ErrorCode {
             ErrorCode::AuthNotSet => "E_AUTH_NOT_SET",
             ErrorCode::AuthAlreadySet => "E_AUTH_ALREADY_SET",
             ErrorCode::AuthOrigin => "E_AUTH_ORIGIN",
+            ErrorCode::ModelNotConfigured => "E_MODEL_NOT_CONFIGURED",
+            ErrorCode::ModelUpstream => "E_MODEL_UPSTREAM",
         }
     }
 
@@ -83,6 +91,8 @@ impl ErrorCode {
             ErrorCode::AuthNotSet => Some(409),
             ErrorCode::AuthAlreadySet => Some(409),
             ErrorCode::AuthOrigin => Some(403),
+            ErrorCode::ModelNotConfigured => Some(503),
+            ErrorCode::ModelUpstream => Some(502),
         }
     }
 }

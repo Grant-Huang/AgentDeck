@@ -26,6 +26,20 @@ pub const CORE_MIGRATIONS: &[&str] = &[
          event TEXT NOT NULL,
          detail TEXT NOT NULL
      );",
+    // 3：悬浮会话（工单 15）。会话与消息归主库（DESIGN“工程结构与数据”）。
+    // 消息只存对话文字本身，不存任何业务数据；模型密钥绝不入库
+    "CREATE TABLE chat_session (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         created_at INTEGER NOT NULL
+     );
+     CREATE TABLE chat_message (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         session_id INTEGER NOT NULL REFERENCES chat_session(id),
+         role TEXT NOT NULL CHECK (role IN ('user','assistant')),
+         content TEXT NOT NULL,
+         created_at INTEGER NOT NULL
+     );
+     CREATE INDEX idx_chat_message_session ON chat_message(session_id, id);",
 ];
 
 /// 模式库（业务模式的数据：批准、动作账本、案例状态等）的迁移。

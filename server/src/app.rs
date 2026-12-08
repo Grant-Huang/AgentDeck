@@ -15,6 +15,9 @@ pub struct AppState {
     pub mode: Db,
     /// 允许出现在 Host / Origin 里的端口：服务端自己的端口，以及开发时前端页面的端口
     pub allowed_ports: Vec<u16>,
+    /// 云端模型接口配置（工单 15）。环境变量没配齐时是 None，聊天接口据此报
+    /// E_MODEL_NOT_CONFIGURED；测试直接改这个字段注入配置，避免环境变量互相干扰。
+    pub model: Option<crate::features::chat::model::ModelConfig>,
 }
 
 impl AppState {
@@ -38,6 +41,7 @@ impl AppState {
                 env_port("AGENTDECK_PORT", 8787),
                 env_port("AGENTDECK_WEB_PORT", 5173),
             ],
+            model: crate::features::chat::model::ModelConfig::from_env(),
         })
     }
 }

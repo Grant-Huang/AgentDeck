@@ -49,6 +49,8 @@ make check   # 提交前一条命令：文档/地图/任务单三项检查 + 全
 ```
 启动后打开 http://127.0.0.1:5173/ ，页面显示服务端版本与核心库、模式库的版本。数据库文件在 `data/`，日志与进程号在 `.run/`，均不进仓库。可用环境变量 `AGENTDECK_PORT`、`AGENTDECK_DATA_DIR` 调整端口与数据目录。
 
+悬浮会话（工单 15）要用云端模型时，设三个环境变量（OpenAI 兼容接口，密钥只经环境注入，不进仓库、不进日志）：`AGENTDECK_MODEL_BASE_URL`（接口根地址，如 `https://api.example.com/v1`）、`AGENTDECK_MODEL_API_KEY`（密钥）、`AGENTDECK_MODEL_NAME`（模型名）。不设时聊天接口返回 `E_MODEL_NOT_CONFIGURED`，其余功能不受影响。
+
 ## 代码目录（已确认，见 [GOVERNANCE 第 3 节](docs/GOVERNANCE.md)）
 - `server/`：Rust 服务端；按特性分模块放在 `server/src/features/`，数据库与迁移在 `server/src/db/`
 - `web/`：React + TypeScript 前端；按特性分目录放在 `web/src/features/`

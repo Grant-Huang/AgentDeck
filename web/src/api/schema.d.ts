@@ -106,6 +106,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chat/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 常驻会话的全部消息（没有会话则建一个空会话） */
+        get: operations["getChatMessages"];
+        put?: never;
+        /**
+         * 发一条消息，等完整回答后一次性返回（非流式）
+         * @description 只发送会话里的对话文字，不夹带业务数据；模型失败时用户消息保留，错误按统一错误码返回
+         */
+        post: operations["sendChatMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chat/messages/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 发一条消息，以 SSE 流式返回回答（事件 delta / done / error）
+         * @description delta 事件带 {"text": "…"}；done 事件带 {"message": ChatMessage}；
+         *     error 事件带统一错误格式（code + message）。失败时不编造部分回答，也不发 done。
+         */
+        post: operations["sendChatMessageStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -145,6 +187,29 @@ export interface components {
             /** @description 人能读懂的说明 */
             message: string;
         };
+        ChatMessage: {
+            id: number;
+            /** @enum {string} */
+            role: "user" | "assistant";
+            /** @description 对话文字本身；不包含业务数据 */
+            content: string;
+            /** @description Unix 秒 */
+            created_at: number;
+        };
+        ChatMessagesResponse: {
+            /** @enum {string} */
+            status: "success";
+            data: {
+                messages: components["schemas"]["ChatMessage"][];
+            };
+        };
+        ChatMessageResponse: {
+            /** @enum {string} */
+            status: "success";
+            data: {
+                message: components["schemas"]["ChatMessage"];
+            };
+        };
     };
     responses: {
         /** @description 失败（统一错误格式） */
@@ -164,6 +229,14 @@ export interface components {
                 "application/json": {
                     /** @description 口令（8～256 个字符）；只在请求里出现，服务端只存哈希 */
                     passphrase: string;
+                };
+            };
+        };
+        ChatSend: {
+            content: {
+                "application/json": {
+                    /** @description 用户输入的对话文字（1～4000 字符）；只含用户输入，不夹带业务数据 */
+                    content: string;
                 };
             };
         };
@@ -302,6 +375,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuthStatusResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getChatMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessagesResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    sendChatMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["ChatSend"];
+        responses: {
+            /** @description 成功，回答已入库 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    sendChatMessageStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["ChatSend"];
+        responses: {
+            /** @description SSE 流（text/event-stream） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
                 };
             };
             default: components["responses"]["Error"];
