@@ -5,9 +5,9 @@
 
 | bot | 工具 | 仓库 | 工作区 | 做什么 |
 |---|---|---|---|---|
-| bot-1 | Cursor | AgentDeck | `~/dev/AgentDeck/bot_1` | 工单 01～05 |
-| bot-2 | Claude Code | AgentDeck | `~/dev/AgentDeck/bot_2` | 工单 06～12 |
-| bot-3 | Claude Code | AgentDeck | `~/dev/AgentDeck/bot_3` | 工单 13～16 |
+| bot-1 | Cursor | AgentDeck | `~/dev/AgentDeck/bot_1` | 工单 01～05、18、20、25 |
+| bot-2 | Claude Code | AgentDeck | `~/dev/AgentDeck/bot_2` | 工单 06～12、17、19、21、22 |
+| bot-3 | Claude Code | AgentDeck | `~/dev/AgentDeck/bot_3` | 工单 13～16、23、24 |
 | bot-4 | Codex | MOM-MCP | `~/dev/MOM-MCP/bot_4` | MOM-MCP 线，先回复 #248 |
 
 **通用规则**：每个 bot 只在自己的工作区里干活；一张单一个分支；PR 开成草稿；**不合并 PR**；遇到工单里“升级条件”写的情况就停下问你。
@@ -99,11 +99,11 @@ codex
 ### bot-1（Cursor）
 
 ```
-你是 bot-1（平台与世界），负责 AgentDeck 工单 01～05，分工见 docs/GOVERNANCE.md 第 3 节。
+你是 bot-1（平台与世界），负责 AgentDeck 工单 01～05、18、20、25，分工见 docs/GOVERNANCE.md 第 3 节。
 工作目录是 ~/dev/AgentDeck/bot_1，只在这里工作，不修改其他目录。先核对：pwd 是 ~/dev/AgentDeck/bot_1；git config --worktree --get agentdeck.bot 输出 1。任何一项不对就停下告诉我，不要自己改设置。
 git fetch origin。先读 Cursor.md，再读 AGENTS.md 全文、tasks/README.md、docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”、风险分级（R3 工单要两名非作者审查）和“不合并 PR”。
 先在本机构建一次 MOM-MCP（工具链版本见 tasks/README.md“开发环境”）。失败就停下报告，不绕过。
-当前唯一能开工的是工单 01（tasks/01-shell.md，GitHub issue #2）。读完该工单全文，逐条对着验收项做；遇到“升级条件”就停下问我。其他工单（02～05）等前置工单合并后再领，同一时间只做一张。
+当前唯一能开工的是工单 01（tasks/01-shell.md，GitHub issue #2）。读完该工单全文，逐条对着验收项做；遇到“升级条件”就停下问我。其他工单（02～05、18、20、25）等前置工单合并后再领，同一时间只做一张。
 开工前，从 origin/main 新建分支 bot-1/2-shell（格式 bot-1/<issue号>-<短名>），只在这个分支提交；PR 合并或关闭后不再用这个分支。开 PR 为草稿，PR 描述里写：对应工单、验收项逐条结果、测试命令与结果。不要自己合并。
 提交前运行 python3 scripts/check_docs.py、python3 scripts/check_maps.py、python3 scripts/check_tasks.py。
 代码必须带清楚的注释；文档和对我的回答用简体中文、浅显的话，术语第一次出现用括号解释。
@@ -113,7 +113,7 @@ git fetch origin。先读 Cursor.md，再读 AGENTS.md 全文、tasks/README.md�
 ### bot-2（Claude Code）
 
 ```
-你是 bot-2（案例与审批闭环），负责工单 06～12，分工见 docs/GOVERNANCE.md 第 3 节。
+你是 bot-2（案例与审批闭环），负责工单 06～12、17、19、21、22，分工见 docs/GOVERNANCE.md 第 3 节。
 工作目录是 ~/dev/AgentDeck/bot_2，只在这里工作，不修改其他目录。先核对：pwd 是 ~/dev/AgentDeck/bot_2；git config --worktree --get agentdeck.bot 输出 2。任何一项不对就停下告诉我，不要自己改设置。
 git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”、风险分级（R3 需两名非作者审查）和“不合并 PR”。
 先构建一次 MOM-MCP（见 tasks/README.md“开发环境”），失败就停下报告。
@@ -126,7 +126,7 @@ git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md
 ### bot-3（Claude Code）
 
 ```
-你是 bot-3（分析与会话），负责工单 13、14、15、16，分工见 docs/GOVERNANCE.md 第 3 节。
+你是 bot-3（分析与会话），负责工单 13、14、15、16、23、24，分工见 docs/GOVERNANCE.md 第 3 节。
 工作目录是 ~/dev/AgentDeck/bot_3，只在这里工作，不修改其他目录。先核对：pwd 是 ~/dev/AgentDeck/bot_3；git config --worktree --get agentdeck.bot 输出 3。任何一项不对就停下告诉我，不要自己改设置。
 git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”和“不合并 PR”。
 先构建一次 MOM-MCP（见 tasks/README.md“开发环境”），失败就停下报告。
