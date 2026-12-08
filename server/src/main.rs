@@ -1,0 +1,45 @@
+//! 服务端入口：读环境变量、打开数据库、监听本机端口。
+//!
+//! 环境变量：
+//! - `AGENTDECK_DATA_DIR`：数据库目录，默认 `data`
+//! - `AGENTDECK_PORT`：监听端口，默认 8787（只监听 127.0.0.1，不对外）
+//!
+//! 启动失败时打印明确原因并以非 0 退出，`make up` 会把原因展示给开发者。
+
+use agentdeck_server::app::{build_router, AppState};
+use std::path::PathBuf;
+use std::sync::Arc;
+
+#[tokio::main]
+async fn main() {
+    let data_dir =
+        PathBuf::from(std::env::var("AGENTDECK_DATA_DIR").unwrap_or_else(|_| "data".into()));
+    let port: u16 = match std::env::var("AGENTDECK_PORT")
+        .unwrap_or_else(|_| "8787".into())
+        .parse()
+    {
+        Ok(p) => p,
+        Err(_) => fail("AGENTDECK_PORT 不是有效的端口号"),
+    };
+
+    let state = match AppState::open(&data_dir) {
+        Ok(s) => Arc::new(s),
+        Err(e) => fail(&e.message),
+    };
+
+    let addr = format!("127.0.0.1:{port}");
+    let listener = match tokio::net::TcpListener::bind(&addr).await {
+        Ok(l) => l,
+        Err(e) => fail(&format!("无法监听 {addr}：{e}（端口可能已被占用）")),
+    };
+    println!("服务端已启动：http://{addr}");
+    if let Err(e) = axum::serve(listener, build_router(state)).await {
+        fail(&format!("服务异常退出：{e}"));
+    }
+}
+
+/// 打印原因并退出。
+fn fail(reason: &str) -> ! {
+    eprintln!("启动失败：{reason}");
+    std::process::exit(1);
+}

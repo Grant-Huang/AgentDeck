@@ -1,6 +1,6 @@
 # AgentDeck
 
-个人 AI 工作桌面（AgentNexus 系列）。制造业运营（MOM）是首个桌面模式。当前处于**设计阶段**，尚无代码。
+个人 AI 工作桌面（AgentNexus 系列）。制造业运营（MOM）是首个桌面模式。当前处于**设计阶段**，已有可启动的空壳（工单 01）。
 
 ## 文档分四类
 
@@ -35,3 +35,20 @@ python3 scripts/check_docs.py   # 文档对齐的机械检查
 python3 scripts/check_maps.py   # 功能地图与体验地图的引用检查
 python3 scripts/check_tasks.py  # 工单校验（依赖无环、前沿工单范围不重叠）
 ```
+
+## 本地运行
+**工具链版本**：Rust 1.100.0（由 `rust-toolchain.toml` 固定，rustup 会自动安装）；Node 22；Python 3（跑检查脚本）；浏览器测试用 Playwright 的 Chromium（首次需 `cd web && npx playwright install chromium`）。
+
+```bash
+make up      # 构建并启动服务端（127.0.0.1:8787）与前端（127.0.0.1:5173），失败时说明原因
+make down    # 停止
+make test    # Rust 单元/接口测试 + 前端类型检查
+make smoke   # 浏览器冒烟测试（自动启动、测完停止）
+make check   # 提交前一条命令：文档/地图/任务单三项检查 + 全部测试
+```
+启动后打开 http://127.0.0.1:5173/ ，页面显示服务端版本与核心库、模式库的版本。数据库文件在 `data/`，日志与进程号在 `.run/`，均不进仓库。可用环境变量 `AGENTDECK_PORT`、`AGENTDECK_DATA_DIR` 调整端口与数据目录。
+
+## 代码目录（已确认，见 [GOVERNANCE 第 3 节](docs/GOVERNANCE.md)）
+- `server/`：Rust 服务端；按特性分模块放在 `server/src/features/`，数据库与迁移在 `server/src/db/`
+- `web/`：React + TypeScript 前端；按特性分目录放在 `web/src/features/`
+- `contracts/`：接口契约（OpenAPI）；前端类型由它生成（`cd web && npm run gen:api`）

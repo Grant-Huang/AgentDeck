@@ -1,0 +1,71 @@
+# AgentDeck 接口契约（OpenAPI 3.0）。
+# 接口的唯一书面依据；前端类型由它生成（cd web && npm run gen:api）。
+# 改契约属于 R2，须单独提出并经用户确认（tasks/README.md 全局规则 2）。
+# 错误码不在这里重复登记，统一写在 docs/registers/ERROR_CODES.md。
+openapi: 3.0.3
+info:
+  title: AgentDeck API
+  version: 0.1.0
+paths:
+  /api/health:
+    get:
+      summary: 健康检查：服务端版本与两个数据库的版本
+      operationId: getHealth
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        default:
+          description: 失败（统一错误格式）
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    DbInfo:
+      type: object
+      required: [kind, version, schema_ahead]
+      properties:
+        kind:
+          type: string
+          description: 库的种类（core 核心库 / mode 模式库），从数据库里真实读出
+        version:
+          type: integer
+          description: 库文件的版本号
+        schema_ahead:
+          type: boolean
+          description: 库比程序新时为 true，此时禁止写入
+    HealthResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [server_version, core_db, mode_db]
+          properties:
+            server_version:
+              type: string
+            core_db:
+              $ref: "#/components/schemas/DbInfo"
+            mode_db:
+              $ref: "#/components/schemas/DbInfo"
+    ErrorResponse:
+      type: object
+      required: [status, code, message]
+      properties:
+        status:
+          type: string
+          enum: [error]
+        code:
+          type: string
+          description: 错误码，见 docs/registers/ERROR_CODES.md
+        message:
+          type: string
+          description: 人能读懂的说明

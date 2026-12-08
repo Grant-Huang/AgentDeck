@@ -29,7 +29,13 @@
 
 ## 3. 并行开发：垂直切片与领单
 
-开发按垂直切片的工单推进（[tasks/README.md](../tasks/README.md)），不再按层或按模块分给固定的 bot。代码按**特性**分目录组织，一个切片只往自己的特性目录里加文件；共享的注册点（路由、首页栏目、迁移编号）只许追加一行。目录结构由工单 01 提出、你确认后写在这里。
+开发按垂直切片的工单推进（[tasks/README.md](../tasks/README.md)），不再按层或按模块分给固定的 bot。代码按**特性**分目录组织，一个切片只往自己的特性目录里加文件；共享的注册点（路由、首页栏目、迁移编号）只许追加一行。目录结构由工单 01 提出，你已确认如下：
+
+**契约格式与目录结构（工单 01，你已确认）**
+- 接口契约用 OpenAPI（YAML），放在 `contracts/openapi.yaml`；前端类型由它生成。错误码仍只登记在 [ERROR_CODES](registers/ERROR_CODES.md)。
+- 单仓分两端：`server/`（Rust，特性放 `server/src/features/<特性>/`）、`web/`（React+TS，特性放 `web/src/features/<特性>/`）、`contracts/`（契约）。
+- 共享注册点只许“追加一行”：服务端路由在 `server/src/features/mod.rs`、数据库迁移在 `server/src/db/migrations.rs` 数组末尾、前端栏目在 `web/src/App.tsx`。
+- 一条命令入口用根目录 `Makefile`（`make up/down/test/smoke/check`）。
 
 DESIGN 里的依赖方向 `server → runtime → agents → llm → core` 仍是代码内部的层次，不是分工单位。
 
