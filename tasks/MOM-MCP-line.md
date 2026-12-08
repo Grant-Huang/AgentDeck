@@ -45,17 +45,20 @@ MOM-MCP 一侧的单据在它自己的仓库里，AgentDeck 只在这里列出�
 | 启动与种子（工单 03 用） | 派工 [#254](https://github.com/Grant-Huang/MOM-MCP/issues/254) | bot-4 已认领并写出调用顺序；#253 已合并，待它补启动文档与双运行验收 | 03、25 |
 | 场景指纹核对（工单 03 用） | 会签 [#255](https://github.com/Grant-Huang/MOM-MCP/issues/255) | 选项 B（宿主在受信通道比对）已会签，待 bot-4 补调用说明与反例（决策 049） | 03 |
 | 调速比例 | MOM-MCP 不提供（#251 bot-4 答复） | 已决：取宿主调度配置（决策 049），不派给 bot-4 | 03 |
-| R1 其余趋势序列 | 累计合格产出已由 [PR #250](https://github.com/Grant-Huang/MOM-MCP/pull/250) 交付；其余待字段会签 | 交付单在另一仓库 multi-agent-conv-mvp（#759）；bot-0 无权访问，状态未核实 | 13、23、24 |
-| R3 部件预警、偶发故障、维修 | 同上（#758、#760） | 同上，未核实 | 06、09、10、11、17、21、22 |
-| R4、R5、R6 | 同上（#758） | 同上，未核实 | 19、20、21、11 |
+| R1 其余趋势序列 | 累计合格产出已由 [PR #250](https://github.com/Grant-Huang/MOM-MCP/pull/250) 交付；其余派工 [#257](https://github.com/Grant-Huang/MOM-MCP/issues/257) | 已派工（2026-12-08），等 bot-4 回复现状与字段会签 | 13、23、24 |
+| R3 部件预警、偶发故障、维修 | 派工 [#256](https://github.com/Grant-Huang/MOM-MCP/issues/256) | 已派工，等 bot-4 回复现状与切片（建议先故障与维修，再部件预警） | 06、09、10、11、17、21、22 |
+| R4 首件检验门禁（刀具、尺寸漂移可延后） | 派工 [#259](https://github.com/Grant-Huang/MOM-MCP/issues/259) | 已派工，等 bot-4 回复 | 19 |
+| R5 急单与换型事件（夹具短缺、换型超时可延后） | 派工 [#258](https://github.com/Grant-Huang/MOM-MCP/issues/258) | 已派工，等 bot-4 回复 | 20、21 |
+| R6 干预可对照 | 派工 [#260](https://github.com/Grant-Huang/MOM-MCP/issues/260) | 已派工，等 bot-4 回复；AgentDeck 只要方向对比，不设阈值 | 11 |
 | R7 补充字段 | “W-A 分析字段”派工，编号待派 | 待派；首期字段待用户确认 | 18、22 |
 | R8 写动作评估 | 评估派工，编号待派 | 待派；是否提供待用户确认 | 17、18 |
-| R9 预热两档 | 同上（#759、#762） | 同上，未核实 | M1-AC09 |
+| R9 预热两档 | 派工 [#261](https://github.com/Grant-Huang/MOM-MCP/issues/261) | 已派工，等 bot-4 回复；7 天细档和 90 天粗档为验收候选 | M1-AC09 |
+| 文档对接 | 派工 [#262](https://github.com/Grant-Huang/MOM-MCP/issues/262) | 已派工：MOM-MCP 文档改为与 AgentDeck 对接，旧仓库引用清理；验收命令依赖旧仓库副本的部分先出清单 | 全部 |
 
 规则：
 1. MOM-MCP 的会签与派工单留在它自己的仓库，不搬到 AgentDeck（它的规范和 `Closes #N` 关闭关系都按仓库内处理）。
 2. 凡提给用户的会签：与已有决策和我的建议一致、不扩大范围的，bot-0 按用户授权代签；其余在对话里问用户。每次代签都记在对应决策里。
-3. bot-0 无权访问 multi-agent-conv-mvp，标“未核实”的行，要请 bot-4 或用户给出现状后才更新。
+3. 旧仓库 multi-agent-conv-mvp 已过时（用户说明），bot-0 不访问它；bot-4 在 #248 回复里引用的旧单（#758 到 #762、#776 到 #778）不再作为交付依据，现状由各派工单里 bot-4 的回复为准。
 
 ## 接口
 两条线之间只通过 R 编号对接。AgentDeck 工单的 `mom_mcp` 字段写明依赖的 R 编号。
