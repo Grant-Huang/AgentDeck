@@ -26,7 +26,7 @@
 1. 不得改：`docs/PRODUCT.md`、`decisions/`（决策只来自你的确认）。
 2. 共享约定（接口、错误码格式）由 01 建立；之后要改，须单独提出并经你确认（R2）。
 3. 只领“前沿”工单：未完成且阻塞者都已完成（`python3 scripts/check_tasks.py --online` 会列出）。同时可开工的工单，`scope` 不得重叠，校验脚本会拦截。**共享登记点**（路由注册、迁移、接口契约、依赖、前端入口、错误码登记）不算重叠，各工单可以“只追加”地改，审查者核对没有改动别人的内容。
-4. 一张工单一个分支、一个 PR。Agent 只提 PR，批准与合并只由你做。R2、R3 的 PR 须由非作者独立审查（GOVERNANCE）。PR 描述写 `Closes #<issue号>`：合并时 GitHub 自动关闭 issue，**不要为“标记 done”另开 PR**。提 PR 前运行 `python3 scripts/check_scope.py <工单号>`，超出范围的改动要撤回，或在 PR 描述里说明、由审查者决定。
+4. 一张工单一个分支、一个 PR。Agent 只提 PR，不手动合并：满足闸门（必需检查全绿、非作者批准）后自动合并，R3 另须你加 `human-approved` 标签（decisions/050）。R2、R3 的 PR 须由非作者独立审查（GOVERNANCE）。PR 描述写 `Closes #<issue号>`：合并时 GitHub 自动关闭 issue，**不要为“标记 done”另开 PR**。提 PR 前运行 `python3 scripts/check_scope.py <工单号>`，超出范围的改动要撤回，或在 PR 描述里说明、由审查者决定。
 5. 先写测试再实现，测试对应工单里的 `cases`；缺测试在功能地图里保持可见，不得跳过或删除测试来“变绿”。
 6. 范围不清、需要猜设计时不猜：写进 PR 描述的“待确认”，必要时登记 OPEN_ISSUES。
 7. 工单的完成状态由 issue 记录，不改文件；`user_decides` 里的事项落成决策后从工单里划掉（这条随 PR 一起改，不另开 PR）。

@@ -1,0 +1,5 @@
+{
+  "_说明": "bots：bot 编号 → GitHub 登录名。为空时闸门只核对“非作者批准”，不核对“指定审查者”。humans：只有这些人加的 human-approved 标签才算数。填写前请先为每个 bot 建独立 GitHub 账号（decisions/050）。",
+  "bots": {},
+  "humans": ["Grant-Huang"]
+}

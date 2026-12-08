@@ -1,0 +1,82 @@
+# 持续集成（草案，决策 050）：每个 PR 与每次合入 main 都跑一遍。
+# 四个任务名（docs / rust / web / scope）是“必需检查”的名字，在 GitHub 分支保护里按这些名字勾选。
+# 说明：浏览器冒烟测试（make smoke）需要整套服务和浏览器，暂不放进来；加入前先验证云端 runner 能跑。
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 文档、功能/体验地图、工单文件三项检查（不联网版本），外加闸门脚本的单元测试
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_docs.py
+      - run: python3 scripts/check_maps.py
+      - run: python3 scripts/check_tasks.py
+      - run: python3 scripts/test_ci_gate.py
+
+  # 服务端测试（Rust）。工具链版本由 rust-toolchain.toml 决定，rustup 会按它自动安装。
+  rust:
+    name: rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - run: rustup show
+      - run: cargo test --locked
+
+  # 前端类型检查
+  web:
+    name: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run typecheck
+        working-directory: web
+
+  # 可改范围检查：分支名形如 bot-2/7-xxx 时，7 是 issue 号，找到对应工单后跑 check_scope.py；
+  # 其他分支（如文档或协调类 PR）不适用，直接通过。
+  scope:
+    name: scope
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: 按分支名找工单并检查范围
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          BASE: origin/${{ github.event.pull_request.base.ref }}
+        run: |
+          issue="$(echo "$BRANCH" | sed -nE 's#^bot-[0-9]+/([0-9]+)-.*#\1#p')"
+          if [ -z "$issue" ]; then echo "分支 $BRANCH 不是工单分支，跳过范围检查"; exit 0; fi
+          tid="$(grep -lE "^issue = ${issue}( |$)" tasks/[0-9][0-9]-*.md | head -1 | sed -E 's#tasks/([0-9]+)-.*#\1#')"
+          if [ -z "$tid" ]; then echo "找不到 issue #$issue 对应的工单文件"; exit 1; fi
+          python3 scripts/check_scope.py "$tid" "$BASE"
