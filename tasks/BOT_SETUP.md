@@ -106,6 +106,7 @@ git fetch origin。先读 Cursor.md，再读 AGENTS.md 全文、tasks/README.md�
 当前唯一能开工的是工单 01（tasks/01-shell.md，GitHub issue #2）。读完该工单全文，逐条对着验收项做；遇到“升级条件”就停下问我。其他工单（02～05、18、20、25）等前置工单合并后再领，同一时间只做一张。
 开工前，从 origin/main 新建分支 bot-1/2-shell（格式 bot-1/<issue号>-<短名>），只在这个分支提交；PR 合并或关闭后不再用这个分支。开 PR 为草稿，PR 描述里写：对应工单、验收项逐条结果、测试命令与结果。不要自己合并。
 提交前运行 python3 scripts/check_docs.py、python3 scripts/check_maps.py、python3 scripts/check_tasks.py。
+工单的 scope 为空时，在第一次提交里只改你自己工单文件的 scope（按现有目录约定，写明依据）；路由、迁移、契约、依赖等共享登记点只追加。提 PR 前运行 python3 scripts/check_scope.py <工单号>，超出范围的改动撤回或在 PR 描述里说明。PR 描述写 Closes #<issue号>（合并时自动关闭 issue）；不要为“标记 done”另开 PR，也不要改工单的 status。找下一张单用 python3 scripts/check_tasks.py --online 的“前沿”。
 代码必须带清楚的注释；文档和对我的回答用简体中文、浅显的话，术语第一次出现用括号解释。
 每完成一张单或进入待命前，重新查一次本线工单：GitHub 上带 ready-for-agent 和 bot-1 标签、状态 open、且“被阻塞”关系已全部完成的 issue。
 ```
@@ -120,6 +121,7 @@ git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md
 查本线工单：GitHub 上带 ready-for-agent 和 bot-2 标签、状态 open 的 issue。只领“被阻塞”关系全部已完成的那张，同一时间只做一张；没有可领的就待命，并改为起草建议（06 的分级规则表、08 的批准有效期与核验窗口），以 issue 评论交给我，不写进代码。
 每开始一张单，从 origin/main 新建分支 bot-2/<issue号>-<短名>（例：bot-2/7-fault-to-case），只在这个分支提交；PR 合并或关闭后不再用这个分支。开 PR 为草稿，不要自己合并。
 提交前运行 python3 scripts/check_docs.py、check_maps.py、check_tasks.py。
+工单的 scope 为空时，在第一次提交里只改你自己工单文件的 scope（按现有目录约定，写明依据）；路由、迁移、契约、依赖等共享登记点只追加。提 PR 前运行 python3 scripts/check_scope.py <工单号>，超出范围的改动撤回或在 PR 描述里说明。PR 描述写 Closes #<issue号>（合并时自动关闭 issue）；不要为“标记 done”另开 PR，也不要改工单的 status。找下一张单用 python3 scripts/check_tasks.py --online 的“前沿”。
 每完成一张单或进入待命前，重新查一次本线工单。
 ```
 
@@ -133,6 +135,7 @@ git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md
 查本线工单：GitHub 上带 ready-for-agent 和 bot-3 标签、状态 open 的 issue。只领“被阻塞”关系全部已完成的那张，同一时间只做一张；没有可领的就待命，并改为起草产量达成率口径、核对 docs/registers/CONCEPT_VOCAB.md 的“对标条目”（ISO 22400 / ISA-95），以 issue 评论交给我，不写进代码。15 需要云端模型密钥，由我提供，密钥不进仓库。
 每开始一张单，从 origin/main 新建分支 bot-3/<issue号>-<短名>（例：bot-3/14-achievement-card），只在这个分支提交；PR 合并或关闭后不再用这个分支。开 PR 为草稿，不要自己合并。
 提交前运行 python3 scripts/check_docs.py、check_maps.py、check_tasks.py。
+工单的 scope 为空时，在第一次提交里只改你自己工单文件的 scope（按现有目录约定，写明依据）；路由、迁移、契约、依赖等共享登记点只追加。提 PR 前运行 python3 scripts/check_scope.py <工单号>，超出范围的改动撤回或在 PR 描述里说明。PR 描述写 Closes #<issue号>（合并时自动关闭 issue）；不要为“标记 done”另开 PR，也不要改工单的 status。找下一张单用 python3 scripts/check_tasks.py --online 的“前沿”。
 每完成一张单或进入待命前，重新查一次本线工单。
 ```
 

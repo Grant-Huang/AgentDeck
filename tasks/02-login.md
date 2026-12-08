@@ -14,7 +14,12 @@ mock = ""  # 用 Mock 顶替的 MOM-MCP 能力；空表示无
 user_decides = [
   "口令首次从哪里设置（首次启动时设置，还是配置文件）——设计里没写",
 ]
-scope = []   # 可改范围；01 合并、目录结构确认后补全，且必须在开工前补好
+scope = [   # 可改范围（按 01 的目录约定）；共享登记点（路由、迁移、契约、依赖、错误码）可按“只追加”改，不用列出
+  "server/src/features/auth/**",
+  "server/tests/auth*.rs",
+  "web/src/features/auth/**",
+  "web/tests/auth*.spec.ts",
+]
 escalate_if = [
   "需要保存口令明文，或把口令、凭证放进日志、Agent 环境、工作目录时（绝对禁止，须停下）",
   "真实登录与生产身份映射（另行设计，不在 M1）",

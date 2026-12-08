@@ -9,7 +9,7 @@
 
 | 字段 | 含义 |
 |---|---|
-| `status` | `ready-for-agent`（可被领取）→ `in-progress` → `done` |
+| `status` | 起草时是 `ready-for-agent`。**之后不再手改**：是否完成以 GitHub issue 为准（见“发布方式”）；01 因为更早，文件里是 `done` |
 | `assignee` | 负责的 bot（bot-1、bot-2、bot-3），分工见 GOVERNANCE |
 | `issue` | 对应的 GitHub issue 编号 |
 | `risk` | R0～R3，见 GOVERNANCE |
@@ -17,7 +17,7 @@
 | `features` / `cases` / `screens` | 对应功能地图、验收用例、体验地图的编号 |
 | `mom_mcp` / `mock` | 依赖的 MOM-MCP 需求编号；用 Mock 顶替的能力 |
 | `user_decides` | 需要你拍板的事（不是 skill 的字段，是本项目加的） |
-| `scope` | 可改范围。**01 合并、目录结构确认后补全，开工前必须填好** |
+| `scope` | 可改范围，按 01 的目录约定（`server/src/features/<特性>/`、`web/src/features/<特性>/`、各自的测试文件）。**领单 bot 在自己 PR 的第一次提交里填好**，只改自己工单的这一项；审查者核对是否合理 |
 | `escalate_if` | 出现这些情况必须停下问人 |
 
 正文：**What to build**（从用户角度说清做成什么）、**Blocked by**、**Status**、验收勾选项。**正文不写具体文件路径**（很快过时），范围只写在 `scope`。
@@ -25,17 +25,17 @@
 ## 全局规则（所有工单默认适用）
 1. 不得改：`docs/PRODUCT.md`、`decisions/`（决策只来自你的确认）。
 2. 共享约定（接口、错误码格式）由 01 建立；之后要改，须单独提出并经你确认（R2）。
-3. 只领“前沿”工单：状态未完成且阻塞者都已完成。同时可开工的工单，`scope` 不得重叠，校验脚本会拦截。
-4. 一张工单一个分支、一个 PR。Agent 只提 PR，批准与合并只由你做。R2、R3 的 PR 须由非作者独立审查（GOVERNANCE）。
+3. 只领“前沿”工单：未完成且阻塞者都已完成（`python3 scripts/check_tasks.py --online` 会列出）。同时可开工的工单，`scope` 不得重叠，校验脚本会拦截。**共享登记点**（路由注册、迁移、接口契约、依赖、前端入口、错误码登记）不算重叠，各工单可以“只追加”地改，审查者核对没有改动别人的内容。
+4. 一张工单一个分支、一个 PR。Agent 只提 PR，批准与合并只由你做。R2、R3 的 PR 须由非作者独立审查（GOVERNANCE）。PR 描述写 `Closes #<issue号>`：合并时 GitHub 自动关闭 issue，**不要为“标记 done”另开 PR**。提 PR 前运行 `python3 scripts/check_scope.py <工单号>`，超出范围的改动要撤回，或在 PR 描述里说明、由审查者决定。
 5. 先写测试再实现，测试对应工单里的 `cases`；缺测试在功能地图里保持可见，不得跳过或删除测试来“变绿”。
 6. 范围不清、需要猜设计时不猜：写进 PR 描述的“待确认”，必要时登记 OPEN_ISSUES。
-7. 工单合并后标 `done`；`user_decides` 里的事项落成决策后从工单里划掉。
+7. 工单的完成状态由 issue 记录，不改文件；`user_decides` 里的事项落成决策后从工单里划掉（这条随 PR 一起改，不另开 PR）。
 
 ## 发布方式：混合（决策 044）
 - **规格只写在本目录的工单文件里**（可校验、可评审、bot 一定读得到）。
 - **GitHub issue 是工作队列**：每张工单一个 issue，正文只放一句话说明、负责人、风险、待你确认的事和指向工单文件的链接，不复制验收勾选项；标签 `ready-for-agent` 加负责 bot 的标签；进度与讨论放在 issue 里。
 - **阻塞关系用 GitHub 原生的“被阻塞”**（已验证可写入、可读取）。
-- 工单文件的 `status` 只在合并时由 PR 改为 `done`；进行中以 issue 为准。
+- 完成与否以 issue 为准：PR 写 `Closes #N`，合并时自动关闭；阻塞关系随之自动解除。`check_tasks.py --online` 读取 issue 状态算出前沿（没有 `gh` 时退回文件里的 `status`）。
 - issue 编号以文件头的 `issue` 字段为准（01～16 是 #2～#17，17～25 是 #20～#28）。
 
 > 起 bot 的步骤与每个 bot 的启动提示词见 [BOT_SETUP.md](BOT_SETUP.md)。
@@ -48,9 +48,9 @@ MOM-MCP 由另一条线按 [#248](https://github.com/Grant-Huang/MOM-MCP/pull/24
 
 ## 校验
 ```bash
-python3 scripts/check_tasks.py
+python3 scripts/check_tasks.py --online   # 当前前沿（可开工的工单）和尚未覆盖的用例；去掉 --online 则只看文件
+python3 scripts/check_scope.py 02        # 本分支的改动是否都在 02 的可改范围内
 ```
-输出当前前沿（可开工的工单）和尚未被覆盖的用例。
 
 ## 本批工单（M1 起步，16 张）
 | # | 工单 | 阻塞于 |

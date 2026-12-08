@@ -33,7 +33,8 @@
 ```bash
 python3 scripts/check_docs.py   # 文档对齐的机械检查
 python3 scripts/check_maps.py   # 功能地图与体验地图的引用检查
-python3 scripts/check_tasks.py  # 工单校验（依赖无环、前沿工单范围不重叠）
+python3 scripts/check_tasks.py  # 工单校验（依赖无环、前沿工单范围不重叠；加 --online 以 issue 状态算前沿）
+python3 scripts/check_scope.py 02  # 本分支改动是否都在工单 02 的可改范围内
 ```
 
 ## 本地运行
