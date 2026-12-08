@@ -26,6 +26,9 @@ covered = set()
 for c in fm["case"]:
     for f in c["features"]:
         (covered.add(f) if f in feats else errs.append(f"用例 {c['id']} 引用了不存在的功能 {f}"))
+    for k in ("given", "steps", "expect", "layers"):
+        if not c.get(k):
+            errs.append(f"用例 {c['id']} 缺少 {k}")
     if not c.get("tests"):
         warns.append(f"用例 {c['id']} 尚无测试")
 
