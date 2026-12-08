@@ -2,6 +2,8 @@
 id = "05"
 title = "后台控制命令"
 status = "ready-for-agent"
+issue = 6   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-1"
 risk = "R3"
 blocked_by = ["03"]
 features = ["AD-F16"]

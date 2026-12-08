@@ -10,6 +10,8 @@
 | 字段 | 含义 |
 |---|---|
 | `status` | `ready-for-agent`（可被领取）→ `in-progress` → `done` |
+| `assignee` | 负责的 bot（bot-1、bot-2、bot-3），分工见 GOVERNANCE |
+| `issue` | 对应的 GitHub issue 编号 |
 | `risk` | R0～R3，见 GOVERNANCE |
 | `blocked_by` | 必须先完成的工单编号 |
 | `features` / `cases` / `screens` | 对应功能地图、验收用例、体验地图的编号 |
@@ -29,12 +31,15 @@
 6. 范围不清、需要猜设计时不猜：写进 PR 描述的“待确认”，必要时登记 OPEN_ISSUES。
 7. 工单合并后标 `done`；`user_decides` 里的事项落成决策后从工单里划掉。
 
-## 发布方式：混合（决策待记）
+## 发布方式：混合（决策 044）
 - **规格只写在本目录的工单文件里**（可校验、可评审、bot 一定读得到）。
-- **GitHub issue 是工作队列**：每张工单一个 issue，正文只放一句话说明和指向工单文件的链接，不复制验收勾选项；带 `ready-for-agent` 标签；进度与讨论放在 issue 里；文件头的 `issue` 字段记 issue 编号。
-- 阻塞关系：优先用 GitHub 原生的“被阻塞”关系（读取接口已确认可用，写入待第二张 issue 时试）；不行就在 issue 正文写“阻塞于 #编号”。
+- **GitHub issue 是工作队列**：每张工单一个 issue，正文只放一句话说明、负责人、风险、待你确认的事和指向工单文件的链接，不复制验收勾选项；标签 `ready-for-agent` 加负责 bot 的标签；进度与讨论放在 issue 里。
+- **阻塞关系用 GitHub 原生的“被阻塞”**（已验证可写入、可读取）。
 - 工单文件的 `status` 只在合并时由 PR 改为 `done`；进行中以 issue 为准。
-- 目前只建了 01（issue 2）做试验，其余待试验通过后再建。
+- issue 编号 = 工单编号 + 1（#2 是 01，#17 是 16），文件头的 `issue` 字段为准。
+
+## 开发环境（每个 bot 都需要）
+要能在自己的环境里把整套跑起来：Rust（按 MOM-MCP 的 `rust-toolchain.toml`，目前 1.100.0）、Node、Chromium（浏览器测试）、能访问 GitHub（要读 MOM-MCP 仓库）与包仓库。bot-3 的 15 另需能访问云端模型并由你提供密钥（密钥不进仓库）。云端容器里 MOM-MCP 约 1 分钟可构建，已实测；各工具的云端环境是否同样可行未验证。第一件事先构建一次 MOM-MCP，失败就停下报告。
 
 ## MOM-MCP 是独立的一条线
 MOM-MCP 由另一条线按 [#248](https://github.com/Grant-Huang/MOM-MCP/pull/248) 的需求交付，AgentDeck 的工单**不改它**。缺它的能力时，用登记过的 Mock 顶替并在工单里写明需求编号，不在本仓库做 MOM-MCP 的活。依赖它的工单（03、04、06、09 等）会受它的交付节奏影响。

@@ -2,6 +2,8 @@
 id = "10"
 title = "批准过期与前提失效"
 status = "ready-for-agent"
+issue = 11   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-2"
 risk = "R3"
 blocked_by = ["09"]
 features = ["AD-F06"]

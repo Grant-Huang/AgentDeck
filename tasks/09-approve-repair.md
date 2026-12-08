@@ -2,6 +2,8 @@
 id = "09"
 title = "批准并执行故障维修"
 status = "ready-for-agent"
+issue = 10   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-2"
 risk = "R3"
 blocked_by = ["08", "02"]
 features = ["AD-F05", "AD-F07", "AD-F09"]

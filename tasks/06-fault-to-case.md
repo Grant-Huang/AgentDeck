@@ -2,6 +2,8 @@
 id = "06"
 title = "故障变成案例"
 status = "ready-for-agent"
+issue = 7   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-2"
 risk = "R2"
 blocked_by = ["04"]
 features = ["AD-F04"]

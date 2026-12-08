@@ -2,6 +2,8 @@
 id = "15"
 title = "悬浮会话收发消息"
 status = "ready-for-agent"
+issue = 16   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-3"
 risk = "R2"
 blocked_by = ["02"]
 features = ["AD-F10"]

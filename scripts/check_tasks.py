@@ -10,8 +10,9 @@ def fail(m): errs.append(m)
 fm = tomllib.load(open("docs/maps/feature-map.toml", "rb"))
 em = tomllib.load(open("docs/maps/experience-map.toml", "rb"))
 FEAT = {f["id"] for f in fm["feature"]}; CASE = {c["id"] for c in fm["case"]}; SCR = {s["id"] for s in em["screen"]}
-REQ = ["id","title","status","risk","blocked_by","features","cases","screens","mom_mcp","mock","user_decides","scope","escalate_if"]
+REQ = ["id","title","status","risk","blocked_by","features","cases","screens","mom_mcp","mock","user_decides","scope","escalate_if","assignee","issue"]
 STATUS = ("ready-for-agent", "in-progress", "done")
+BOTS = ("bot-1", "bot-2", "bot-3")
 
 tasks = {}
 for f in sorted(glob.glob("tasks/[0-9][0-9]-*.md")):
@@ -26,6 +27,7 @@ for f in sorted(glob.glob("tasks/[0-9][0-9]-*.md")):
     if i in tasks: fail(f"工单编号重复 {i}")
     tasks[i] = t
     if t.get("status") not in STATUS: fail(f"{i} status 非法：{t.get('status')}")
+    if t.get("assignee") not in BOTS: fail(f"{i} assignee 非法：{t.get('assignee')}")
     if t.get("risk") not in ("R0","R1","R2","R3"): fail(f"{i} risk 非法")
     if not (t["features"] or t["cases"]): fail(f"{i} 没有对应功能或用例")
     if not t["escalate_if"]: fail(f"{i} 没写 escalate_if")
@@ -43,6 +45,13 @@ for f in sorted(glob.glob("tasks/[0-9][0-9]-*.md")):
         fail(f"{i} 正文写了文件路径 {p}")
     for p in t["scope"]:
         if p.startswith(("docs/PRODUCT", "decisions")): fail(f"{i} 不得改 {p}")
+
+# 同一 bot 同时只能有一张进行中的工单
+busy = {}
+for i, t in tasks.items():
+    if t["status"] == "in-progress":
+        if t["assignee"] in busy: fail(f"{t['assignee']} 同时进行 {busy[t['assignee']]} 与 {i}")
+        busy[t["assignee"]] = i
 
 # 依赖：存在、无环、阻塞者编号更小（按依赖顺序编号）
 def anc(i, seen=()):
@@ -70,7 +79,7 @@ for x in range(len(front)):
                 if overlap(pa, pb): fail(f"{front[x]} 与 {front[y]} 可同时开工，但范围重叠：{pa} ~ {pb}")
 
 uncovered = sorted(CASE - {c for t in tasks.values() for c in t["cases"]})
-print(f"工单 {len(tasks)} 张；已完成 {len(done)}；当前可开工（前沿）：{', '.join(front) or '无'}")
+print(f"工单 {len(tasks)} 张；已完成 {len(done)}；当前可开工（前沿）：" + ("，".join(f"{i}({tasks[i]['assignee']})" for i in front) or "无"))
 print(f"尚未被任何工单覆盖的用例 {len(uncovered)} 个：{', '.join(uncovered)}")
 print(f"检查完成：{len(errs)} 项失败")
 for e in errs: print("错误：", e)

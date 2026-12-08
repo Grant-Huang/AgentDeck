@@ -2,6 +2,8 @@
 id = "16"
 title = "缺口报告卡"
 status = "ready-for-agent"
+issue = 17   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-3"
 risk = "R2"
 blocked_by = ["15", "04"]
 features = ["AD-F15", "AD-F10"]

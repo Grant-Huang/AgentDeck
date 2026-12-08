@@ -2,6 +2,8 @@
 id = "13"
 title = "产量达成率：数字卡"
 status = "ready-for-agent"
+issue = 14   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-3"
 risk = "R2"
 blocked_by = ["04"]
 features = ["AD-F11", "AD-F13"]
