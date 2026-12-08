@@ -8,16 +8,16 @@
 
 | 车间 | 现状 | 出处 |
 |---|---|---|
-| W-A 精密零件车间 | **已能打开**：`wa-cnc@1`，24 台机床（立式 10、卧式 6、车削 6、五轴 2），首条生产路线，来源侧可跑 7 天，可配置单台故障与维修 | MOM-MCP `docs/CNC_DEMO_SCENARIO_DESIGN.md`、`docs/LINE7_IMPLEMENTATION_PLAN.md` |
+| W-A 精密零件车间 | **已能打开**：`wa-cnc@1`，24 台机床（立式 10、卧式 6、车削 6、五轴 2），首条生产路线，来源侧可跑 7 天，可配置单台故障与维修 | MOM-MCP `MOM-MCP/docs/CNC_DEMO_SCENARIO_DESIGN.md`、`MOM-MCP/docs/LINE7_IMPLEMENTATION_PLAN.md` |
 | W-B 机加线、W-C 装配、W-D SMT | **尚未交付**：派工单 #776、#777、#778 在等待，W-B 默认场景"仍待实现" | 同上 |
-| 另有五个行业的交易类场景（CNC、SMT、按单装配、钣金、线束） | 已交付，交易类工具很丰富（下达、报工、质检、库存、追溯等），但没有分析所需的趋势数据 | MOM-MCP `docs/RELEASE.md`、`docs/MES_SCOPE.md` |
+| 另有五个行业的交易类场景（CNC、SMT、按单装配、钣金、线束） | 已交付，交易类工具很丰富（下达、报工、质检、库存、追溯等），但没有分析所需的趋势数据 | MOM-MCP `MOM-MCP/docs/RELEASE.md`、`MOM-MCP/docs/MES_SCOPE.md` |
 
 所以：**W-A 是目前唯一既按"演示车间"设计、又已能运行的车间**。M1 用它。W-B、W-C 在 M2、M3 随 MOM-MCP 交付后再用。
 
 ### 关于 Odoo
 
 - 我在网上没有找到 Odoo 官方的 MCP，只搜到第三方的，且制造部分很浅（列出制造单、创建制造单、查 BOM、查工作中心）。来源：[deeprunnerai/odoo-mcp-server](https://github.com/deeprunnerai/odoo-mcp-server)、[sarakhanx/odoo-mcp-server（要求 Odoo 17）](https://mcpservers.org/en/servers/sarakhanx/odoo-mcp-server)、[Lema Core 商业模块（Odoo 18，收费）](https://apps.odoo.com/apps/modules/18.0/lm_mcp_server)。这些都没有确认支持工序级操作。
-- MOM-MCP 目前对 Odoo 的支持只是"按授权读取单张工单"（`docs/acceptance/ADAPTER_CAPABILITIES.md`）。让 Odoo 作为仿真来源跑起来的方案还是提案，依赖其他线的签收（`docs/ODOO_SIMULATION_SOURCE_DESIGN.md`）。
+- MOM-MCP 目前对 Odoo 的支持只是"按授权读取单张工单"（`MOM-MCP/docs/acceptance/ADAPTER_CAPABILITIES.md`）。让 Odoo 作为仿真来源跑起来的方案还是提案，依赖其他线的签收（`MOM-MCP/docs/ODOO_SIMULATION_SOURCE_DESIGN.md`）。
 - 所以 **M1 不用 Odoo**，M1 的数据来自 MOM-MCP 的 W-A。Odoo 作为"价值拉动"的第一个对象放到 M2 的评估和 M4 的接入。它自带"工作中心可用性损失记录"，正好对应停机损失分析，值得评估（同上文档，实测记录）。
 
 ## 2. M1 场景矩阵

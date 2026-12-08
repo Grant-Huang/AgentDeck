@@ -15,6 +15,8 @@
 | | [docs/ROADMAP.md](docs/ROADMAP.md) | 里程碑 M1～M4：目标、原型、验收 |
 | | [docs/GOVERNANCE.md](docs/GOVERNANCE.md) | 开发围栏与并行开发规则 |
 | 里程碑细则 | [docs/milestones/M1_SCENARIOS.md](docs/milestones/M1_SCENARIOS.md) | M1 的场景矩阵、分析目录、对 MOM-MCP 的需求 |
+| | [docs/milestones/M3_NODES.md](docs/milestones/M3_NODES.md) | M3 节点接入设计 |
+| | [docs/milestones/M4_TEMPLATES.md](docs/milestones/M4_TEMPLATES.md) | M4 模板编排设计 |
 | 登记册（只登记条目，不写长文） | [docs/registers/GLOSSARY.md](docs/registers/GLOSSARY.md) | 术语表 |
 | | [docs/registers/ERROR_CODES.md](docs/registers/ERROR_CODES.md) | 错误码 |
 | | [docs/registers/CONCEPT_VOCAB.md](docs/registers/CONCEPT_VOCAB.md) | 概念词表 |

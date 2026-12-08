@@ -67,4 +67,7 @@ python3 scripts/check_docs.py && python3 scripts/check_maps.py
 | 悬空的“待” | 5 处“待定、待评估”未登记 | 登记为 OPEN_ISSUES D1～D6 |
 | 断链 | 输入资料里 5 处指向 MOM-MCP 文件的链接 | 改为 MOM-MCP 提交 5087140 的固定链接 |
 | 过期决策 | 决策 004 已被 006 取代，文件内未标注 | 补“状态：已被 006 取代”，自动检查会拦截对它的引用 |
-| 未处理 | 人工项 T2（缩略语首次解释）只抽查了新增的文档，未全文复核；N3、X2（啰嗦）只做了抽样，DESIGN（约 2.6 万字）篇幅最大，下次优先精简 | 留给下次审查 |
+| DESIGN 精简 | DESIGN 26 KB，其中约四分之一是 M3、M4 才用的内容（节点接入、模板编排），与 M1 无关 | 原文不改，搬到 `milestones/M3_NODES.md`、`M4_TEMPLATES.md`；DESIGN 留一行指针。DESIGN 降到约 21 KB |
+| DESIGN 重复 | 术语表与 GLOSSARY 重复；“批准绑定操作者”在安全与审批两节各写一遍；“仅人的凭证可触发 Execute”写了三处 | 术语改指向 GLOSSARY；批准对象只在审批节写；Execute 权限只在安全节与 SIM_WORLD_FRAMEWORK 写 |
+| 路径 | AGENTS.md 里 3 个登记册路径已过期；M1_SCENARIOS 里的 MOM-MCP 路径易与本仓库混淆 | 已改；自动检查新增“反引号路径必须存在”（L2），MOM-MCP 路径须写 `MOM-MCP/docs/…` |
+| 未处理 | 人工项 T2（缩略语首次解释）只抽查了新增的文档，未全文复核；N3、X2（啰嗦）只做了抽样，DESIGN 已精简一轮，仍是最大一份，M1 实现前再审一次 | 留给下次审查 |

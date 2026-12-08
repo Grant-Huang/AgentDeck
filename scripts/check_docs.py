@@ -23,6 +23,11 @@ for f in allmd:
         if l.startswith("http"): continue
         if not os.path.exists(os.path.normpath(os.path.join(os.path.dirname(f), l))): fail("L1", f"{f} 断链：{l}")
 
+# L2 反引号里写的 docs/ 路径必须存在
+for f in allmd:
+    for m in re.finditer(r"`(docs/[A-Za-z0-9_./-]+\.(?:md|toml))`", rd(f)):
+        if not os.path.exists(m.group(1)): fail("L2", f"{f} 写了不存在的路径 {m.group(1)}")
+
 # S4 README 目录覆盖 docs 下全部 md
 readme = rd("README.md")
 for f in glob.glob("docs/**/*.md", recursive=True):
