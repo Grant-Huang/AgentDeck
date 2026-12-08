@@ -38,6 +38,8 @@
 - 工单文件的 `status` 只在合并时由 PR 改为 `done`；进行中以 issue 为准。
 - issue 编号 = 工单编号 + 1（#2 是 01，#17 是 16），文件头的 `issue` 字段为准。
 
+> 起 bot 的步骤与每个 bot 的启动提示词见 [BOT_SETUP.md](BOT_SETUP.md)。
+
 ## 开发环境（每个 bot 都需要）
 要能在自己的环境里把整套跑起来：Rust（按 MOM-MCP 的 `rust-toolchain.toml`，目前 1.100.0）、Node、Chromium（浏览器测试）、能访问 GitHub（要读 MOM-MCP 仓库）与包仓库。bot-3 的 15 另需能访问云端模型并由你提供密钥（密钥不进仓库）。云端容器里 MOM-MCP 约 1 分钟可构建，已实测；各工具的云端环境是否同样可行未验证。第一件事先构建一次 MOM-MCP，失败就停下报告。
 
