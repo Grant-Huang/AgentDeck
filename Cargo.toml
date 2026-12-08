@@ -2,3 +2,9 @@
 [workspace]
 members = ["server"]
 resolver = "2"
+
+# Argon2 在调试模式下很慢，提高它的优化级别让测试不至于等太久（不影响其他代码的调试）
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3

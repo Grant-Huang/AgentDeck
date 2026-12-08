@@ -24,8 +24,113 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /api/auth/status:
+    get:
+      summary: 是否已设置口令、当前是否已登录（公开）
+      operationId: getAuthStatus
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthStatusResponse"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/auth/setup:
+    post:
+      summary: 首次设置口令并登录（只允许一次；须带合法 Origin）
+      operationId: authSetup
+      requestBody:
+        $ref: "#/components/requestBodies/Passphrase"
+      responses:
+        "200":
+          description: 成功，Set-Cookie 下发 HttpOnly、SameSite=Strict 的会话 cookie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthStatusResponse"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/auth/login:
+    post:
+      summary: 输入口令登录（须带合法 Origin）
+      operationId: authLogin
+      requestBody:
+        $ref: "#/components/requestBodies/Passphrase"
+      responses:
+        "200":
+          description: 成功，Set-Cookie 下发会话 cookie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthStatusResponse"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/auth/logout:
+    post:
+      summary: 退出登录（须带合法 Origin）
+      operationId: authLogout
+      responses:
+        "200":
+          description: 成功，cookie 被清除
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthStatusResponse"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/auth/me:
+    get:
+      summary: 受保护接口的样板：未登录返回 401（E_AUTH_REQUIRED）
+      operationId: getAuthMe
+      responses:
+        "200":
+          description: 已登录
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthStatusResponse"
+        default:
+          $ref: "#/components/responses/Error"
 components:
+  requestBodies:
+    Passphrase:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [passphrase]
+            properties:
+              passphrase:
+                type: string
+                description: 口令（8～256 个字符）；只在请求里出现，服务端只存哈希
+  responses:
+    Error:
+      description: 失败（统一错误格式）
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
   schemas:
+    AuthStatusResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          properties:
+            configured:
+              type: boolean
+              description: 是否已设置口令（仅 /api/auth/status 返回）
+            authenticated:
+              type: boolean
+              description: 当前请求是否已登录
+          required: [authenticated]
     DbInfo:
       type: object
       required: [kind, version, schema_ahead]

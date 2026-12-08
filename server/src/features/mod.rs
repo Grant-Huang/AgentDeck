@@ -1,6 +1,7 @@
 //! 特性目录：每个特性一个子模块，只往自己的子模块加文件。
 //! 共享注册点：新增特性时，只在下面 `router` 里**追加一行** `.merge(...)`，不要改别的行。
 
+pub mod auth;
 pub mod health;
 
 use crate::app::AppState;
@@ -9,5 +10,5 @@ use std::sync::Arc;
 
 /// 汇总所有特性的路由。
 pub fn router() -> Router<Arc<AppState>> {
-    Router::new().merge(health::routes())
+    Router::new().merge(health::routes()).merge(auth::routes())
 }

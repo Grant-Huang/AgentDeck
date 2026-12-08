@@ -21,7 +21,8 @@ check:
 	python3 scripts/check_tasks.py
 	$(MAKE) test
 
-# 浏览器冒烟测试：先启动整套服务，测完无论成败都停止
+# 浏览器冒烟测试：用全新数据目录启动整套服务（登录测试需要“首次使用”状态），测完无论成败都停止
 smoke:
-	@scripts/dev.sh start
+	@rm -rf .tmp/smoke-data
+	@AGENTDECK_DATA_DIR=.tmp/smoke-data scripts/dev.sh start
 	@cd web && npm run smoke; rc=$$?; cd .. && scripts/dev.sh stop; exit $$rc

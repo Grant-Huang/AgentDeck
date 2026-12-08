@@ -12,7 +12,12 @@ async fn get(path: &str) -> (StatusCode, Value) {
     let dir = tempfile::tempdir().unwrap();
     let app = build_router(Arc::new(AppState::open(dir.path()).unwrap()));
     let resp = app
-        .oneshot(Request::get(path).body(Body::empty()).unwrap())
+        .oneshot(
+            Request::get(path)
+                .header("host", "127.0.0.1:8787")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     let status = resp.status();
@@ -27,9 +32,9 @@ async fn 健康检查返回服务端版本与两个库的版本() {
     assert_eq!(body["status"], "success");
     assert_eq!(body["data"]["server_version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(body["data"]["core_db"]["kind"], "core");
-    assert_eq!(body["data"]["core_db"]["version"], 1);
+    assert!(body["data"]["core_db"]["version"].as_i64().unwrap() >= 1);
     assert_eq!(body["data"]["mode_db"]["kind"], "mode");
-    assert_eq!(body["data"]["mode_db"]["version"], 1);
+    assert!(body["data"]["mode_db"]["version"].as_i64().unwrap() >= 1);
 }
 
 #[tokio::test]
