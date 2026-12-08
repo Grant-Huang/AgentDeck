@@ -50,8 +50,8 @@ MOM-MCP 一侧的单据在它自己的仓库里，AgentDeck 只在这里列出�
 | R4 首件检验门禁（刀具、尺寸漂移可延后） | 派工 [#259](https://github.com/Grant-Huang/MOM-MCP/issues/259) | 已派工，等 bot-4 回复 | 19 |
 | R5 急单与换型事件（夹具短缺、换型超时可延后） | 派工 [#258](https://github.com/Grant-Huang/MOM-MCP/issues/258) | 已派工，等 bot-4 回复 | 20、21 |
 | R6 干预可对照 | 派工 [#260](https://github.com/Grant-Huang/MOM-MCP/issues/260) | 已派工，等 bot-4 回复；AgentDeck 只要方向对比，不设阈值 | 11 |
-| R7 补充字段 | “W-A 分析字段”派工，编号待派 | 待派；首期字段待用户确认 | 18、22 |
-| R8 写动作评估 | 评估派工，编号待派 | 待派；是否提供待用户确认 | 17、18 |
+| R7 补充字段（标准节拍、交期、计划停机与班次日历） | 派工 [#263](https://github.com/Grant-Huang/MOM-MCP/issues/263) | 已派工，等 bot-4 回复现状与首期字段方案；建议到货时间延后（待用户确认） | 18、22 |
+| R8 写动作评估（降低负荷、催料、调整换型顺序） | 派工 [#264](https://github.com/Grant-Huang/MOM-MCP/issues/264) | 已派工，只评估不默认提供；是否提供待用户确认 | 17、18 |
 | R9 预热两档 | 派工 [#261](https://github.com/Grant-Huang/MOM-MCP/issues/261) | 已派工，等 bot-4 回复；7 天细档和 90 天粗档为验收候选 | M1-AC09 |
 | 文档对接 | 派工 [#262](https://github.com/Grant-Huang/MOM-MCP/issues/262) | 已派工：MOM-MCP 文档改为与 AgentDeck 对接，旧仓库引用清理；验收命令依赖旧仓库副本的部分先出清单 | 全部 |
 
