@@ -1,0 +1,103 @@
+schema_version = 1
+status = "confirmed"   # 已获用户同意作为 M1 起点（decisions/042）；全部 planned，尚无测试
+milestone = "M1"
+
+[[screen]]
+id = "AD-X01"
+name = "首页 S1"
+desc = "五个栏目、顶部仿真标识与时钟、右下浮动会话框"
+features = ["AD-F03", "AD-F04", "AD-F10"]
+states = ["正常", "空（无案例）", "加载中", "数据源不可用"]
+checks = ["窗口本身不滚动（CH-U1）", "输入框始终可见（CH-U7）", "仿真标识、世界时钟、调速比例只读且始终可见", "为你关注按级别再按剩余时限排序", "超时案例标红，不自动决定"]
+tests = {}   # 实现前先登记（浏览器自动化、截图基线）
+status = "planned"
+
+[[screen]]
+id = "AD-X02"
+name = "分屏 S2"
+desc = "左案例（六个问题加人机料法环测页签），右会话与批准卡"
+features = ["AD-F04", "AD-F05", "AD-F06"]
+states = ["正常", "批准过期", "前提失效并展示差异", "执行中", "核验中"]
+checks = ["批准卡含方案对比、前提、冲突提示、有效期倒计时、依据选择", "原因类别必选，选“其他”时文字必填", "P0 不出现搁置选项", "过期的卡不可点批准"]
+tests = {}   # 实现前先登记（浏览器自动化、截图基线）
+status = "planned"
+
+[[screen]]
+id = "AD-X03"
+name = "批准与裁决"
+desc = "冲突时人裁决并写依据；驳回后选退回、搁置或忽略"
+features = ["AD-F08", "AD-F09", "AD-F04"]
+states = ["无冲突", "有冲突", "驳回后选择"]
+checks = ["搁置须填原因与到期时间，无默认值", "忽略须给出明确原因", "冲突项并排展示，选择后依据必填"]
+tests = {}   # 实现前先登记（浏览器自动化、截图基线）
+status = "planned"
+
+[[screen]]
+id = "AD-X04"
+name = "专注 S3：车间总览与分析图"
+desc = "停机排行、利用率、换型矩阵、趋势"
+features = ["AD-F11", "AD-F12", "AD-F13"]
+states = ["正常", "数据不足（缺口卡）", "加载中"]
+checks = ["每张图标注“由代码计算 + 口径版本 + 时间窗 + 仿真”", "只出现已登记的图表类型", "图中数字与分析代码输出一致，无模型自填数值", "深浅色均可读"]
+tests = {}   # 实现前先登记（浏览器自动化、截图基线）
+status = "planned"
+
+[[screen]]
+id = "AD-X05"
+name = "缺口报告卡"
+desc = "缺什么、哪个系统提供、类型、影响、依据"
+features = ["AD-F15"]
+states = ["部分具备", "缺失", "同会话重复提问"]
+checks = ["同一会话同一缺口只提醒一次", "小缺口折叠为一句", "不编造答案"]
+tests = {}   # 实现前先登记（浏览器自动化、截图基线）
+status = "planned"
+
+[[screen]]
+id = "AD-X06"
+name = "班次报告"
+desc = "达成、停机、质量、遗留、交接"
+features = ["AD-F14"]
+states = ["正常", "班次中途"]
+checks = ["固定模板", "AI 只写摘要，数字来自代码"]
+tests = {}   # 实现前先登记（浏览器自动化、截图基线）
+status = "planned"
+
+[[screen]]
+id = "AD-X07"
+name = "运营频道"
+desc = "P0 发卡，P1 更新原卡"
+features = ["AD-F04", "AD-F05"]
+states = ["P0 新卡", "P1 更新"]
+checks = ["频道与首页共享案例编号", "批准卡组件与 S2 一致"]
+tests = {}   # 实现前先登记（浏览器自动化、截图基线）
+status = "planned"
+
+[[journey]]
+id = "AD-J01"
+name = "预警到维修"
+steps = ["AD-X01", "AD-X02", "AD-X03"]
+status = "planned"
+
+[[journey]]
+id = "AD-J02"
+name = "故障改派"
+steps = ["AD-X01", "AD-X02", "AD-X03"]
+status = "planned"
+
+[[journey]]
+id = "AD-J03"
+name = "问分析问题"
+steps = ["AD-X01", "AD-X04", "AD-X05"]
+status = "planned"
+
+[[journey]]
+id = "AD-J04"
+name = "争用裁决"
+steps = ["AD-X01", "AD-X02", "AD-X03"]
+status = "planned"
+
+[[journey]]
+id = "AD-J05"
+name = "交接班"
+steps = ["AD-X01", "AD-X06"]
+status = "planned"
