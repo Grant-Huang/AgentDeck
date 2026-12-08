@@ -2,6 +2,7 @@
 id = "01"
 title = "能启动的空壳"
 status = "ready-for-agent"
+issue = 2   # GitHub issue 编号（工作队列；规格以本文件为准）
 risk = "R2"
 blocked_by = []
 features = ["AD-F01"]
