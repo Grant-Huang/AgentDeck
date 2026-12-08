@@ -2,10 +2,30 @@
 """工单校验（GOVERNANCE L3“执行隔离”；工单格式参照 mattpocock/skills 的 to-tickets）。退出码 0 = 通过；1 = 有失败项。
 检查：必填字段、编号唯一且按依赖顺序（阻塞者编号更小）、依赖存在且无环、引用的功能/用例/画面存在、
 正文含必需段落与验收勾选项、正文不写文件路径、可开工（前沿）的工单必须已有可改范围且彼此不重叠。"""
-import glob, re, sys, tomllib
+import glob, re, subprocess, sys, tomllib
 
-errs = []
+errs = []; warns = []
 def fail(m): errs.append(m)
+def warn(m): warns.append(m)
+
+# 共享登记点：所有工单都可能在这里“只追加”（新特性路由、迁移、接口契约、依赖、前端入口）。
+# 它们不参与“范围重叠”检查；是否只追加由 PR 审查把关。
+SHARED = {"server/src/features/mod.rs", "server/src/db/migrations.rs", "contracts/openapi.yaml",
+          "web/src/api/schema.d.ts", "web/src/App.tsx", "web/src/main.tsx", "server/src/app.rs",
+          "server/src/error.rs", "Cargo.toml", "Cargo.lock", "server/Cargo.toml",
+          "web/package.json", "web/package-lock.json", "docs/registers/ERROR_CODES.md"}
+
+# --online：完成与否以 GitHub issue 为准（PR 写 “Closes #N”，合并时 GitHub 自动关闭 issue），
+# 不再需要为“改成 done”单独提 PR。没有 gh 或没登录时退回文件里的 status，并提示。
+ONLINE = "--online" in sys.argv
+def closed_issues(nums):
+    try:
+        repo = re.search(r"github\.com[:/](.+?)(?:\.git)?$", subprocess.check_output(["git", "remote", "get-url", "origin"], text=True).strip()).group(1)
+        out = subprocess.check_output(["gh", "api", f"repos/{repo}/issues?state=closed&per_page=100", "--jq", ".[]|select(.pull_request==null)|.number"], text=True)
+        return {int(x) for x in out.split()} & set(nums)
+    except Exception as e:
+        warn(f"--online 没取到 issue 状态（{type(e).__name__}），本次只按文件里的 status 判断")
+        return set()
 
 fm = tomllib.load(open("docs/maps/feature-map.toml", "rb"))
 em = tomllib.load(open("docs/maps/experience-map.toml", "rb"))
@@ -64,23 +84,30 @@ def anc(i, seen=()):
     return out
 A = {i: anc(i) for i in tasks}
 
-# 前沿：未完成且阻塞者都已完成。前沿工单必须已有范围，且彼此不重叠
+# 前沿：未完成且阻塞者都已完成。前沿工单的范围彼此不重叠（共享登记点除外）
 done = {i for i, t in tasks.items() if t["status"] == "done"}
+if ONLINE:
+    gone = closed_issues([t["issue"] for t in tasks.values()])
+    done |= {i for i, t in tasks.items() if t["issue"] in gone}
 front = [i for i, t in tasks.items() if t["status"] != "done" and set(t["blocked_by"]) <= done]
 def segs(p): return [s for s in p.split("/") if s != "**"]
 def overlap(a, b):
     return all(x == y or "*" in x or "*" in y for x, y in zip(segs(a), segs(b)))
 for i in front:
-    if not tasks[i]["scope"]: fail(f"{i} 已可开工但没有可改范围（scope）")
+    if not tasks[i]["scope"]: warn(f"{i} 已可开工但还没有可改范围：领单 bot 须在自己 PR 的第一次提交里填好（只改自己工单的 scope）")
+    for pth in tasks[i]["scope"]:
+        if pth.split("/")[0] in ("**", "*") and i != "01": fail(f"{i} 的范围不得以通配符开头：{pth}")
 for x in range(len(front)):
     for y in range(x + 1, len(front)):
         for pa in tasks[front[x]]["scope"]:
             for pb in tasks[front[y]]["scope"]:
+                if pa in SHARED or pb in SHARED: continue
                 if overlap(pa, pb): fail(f"{front[x]} 与 {front[y]} 可同时开工，但范围重叠：{pa} ~ {pb}")
 
 uncovered = sorted(CASE - {c for t in tasks.values() for c in t["cases"]})
 print(f"工单 {len(tasks)} 张；已完成 {len(done)}；当前可开工（前沿）：" + ("，".join(f"{i}({tasks[i]['assignee']})" for i in front) or "无"))
 print(f"尚未被任何工单覆盖的用例 {len(uncovered)} 个：{', '.join(uncovered)}")
+for w in warns: print("提示：", w)
 print(f"检查完成：{len(errs)} 项失败")
 for e in errs: print("错误：", e)
 sys.exit(1 if errs else 0)
