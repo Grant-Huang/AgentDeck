@@ -1,0 +1,4 @@
+# Rust 工作区根：目前只有一个服务端包（目录结构见 docs/GOVERNANCE.md 第 3 节）
+[workspace]
+members = ["server"]
+resolver = "2"

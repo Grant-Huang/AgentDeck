@@ -1,0 +1,5 @@
+# Rust 工具链版本：与 MOM-MCP 保持一致（见 tasks/README.md“开发环境”）
+[toolchain]
+channel = "1.100.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

@@ -1,0 +1,9 @@
+# 运行时数据库与进程文件（不进仓库）
+/data/
+/.run/
+/.tmp/
+/target/
+node_modules/
+/web/dist/
+/web/test-results/
+/web/playwright-report/
