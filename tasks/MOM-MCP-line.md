@@ -34,5 +34,31 @@ MOM-MCP 是独立的一条线，在 `Grant-Huang/MOM-MCP` 仓库里做。**先�
 2. 交付单位与编号按 MOM-MCP 自己的派工（回复里写明）。AgentDeck 与 MOM-MCP 之间只靠 R 编号对接。
 3. 每交付一项，在 #248 里说一句，AgentDeck 一侧由 bot-0 补“把 Mock 换成真实”的工单。
 
+## MOM-MCP 会签与派工对照（bot-0 维护，每次巡查更新）
+
+MOM-MCP 一侧的单据在它自己的仓库里，AgentDeck 只在这里列出对应关系。状态截至 2026-12-08，据 MOM-MCP 仓库的公开记录核对。
+
+| R 项 / 事项 | MOM-MCP 单据 | 状态 | AgentDeck 谁在等 |
+|---|---|---|---|
+| R10 只读通道与绑定（首个切片：累计合格产出） | 会签 [#251](https://github.com/Grant-Huang/MOM-MCP/issues/251)；实现 [PR #253](https://github.com/Grant-Huang/MOM-MCP/pull/253) | 会签通过，#253 已合并进 `master`（2026-12-08）。后续序列“设备状态”“在制数量”“超期未完工单数”各走自己的字段会签 | 03、05；03 可换掉 R10 的 Mock |
+| R2 设备状态区间与原因 | 会签 [#252](https://github.com/Grant-Huang/MOM-MCP/issues/252) | 会签中：AgentDeck 已回复，要求 bot-4 补八个状态标识、首个切片的来源覆盖、区间衔接保证 | 04、24 |
+| 启动与种子（工单 03 用） | 派工 [#254](https://github.com/Grant-Huang/MOM-MCP/issues/254) | bot-4 已认领并写出调用顺序；#253 已合并，待它补启动文档与双运行验收 | 03、25 |
+| 场景指纹核对（工单 03 用） | 会签 [#255](https://github.com/Grant-Huang/MOM-MCP/issues/255) | 选项 B（宿主在受信通道比对）已会签，待 bot-4 补调用说明与反例（决策 049） | 03 |
+| 调速比例 | MOM-MCP 不提供（#251 bot-4 答复） | 已决：取宿主调度配置（决策 049），不派给 bot-4 | 03 |
+| R1 其余趋势序列 | 累计合格产出已由 [PR #250](https://github.com/Grant-Huang/MOM-MCP/pull/250) 交付；其余派工 [#257](https://github.com/Grant-Huang/MOM-MCP/issues/257) | 已派工（2026-12-08），等 bot-4 回复现状与字段会签 | 13、23、24 |
+| R3 部件预警、偶发故障、维修 | 派工 [#256](https://github.com/Grant-Huang/MOM-MCP/issues/256) | 已派工，等 bot-4 回复现状与切片（建议先故障与维修，再部件预警） | 06、09、10、11、17、21、22 |
+| R4 首件检验门禁（刀具、尺寸漂移可延后） | 派工 [#259](https://github.com/Grant-Huang/MOM-MCP/issues/259) | 已派工，等 bot-4 回复 | 19 |
+| R5 急单与换型事件（夹具短缺、换型超时可延后） | 派工 [#258](https://github.com/Grant-Huang/MOM-MCP/issues/258) | 已派工，等 bot-4 回复 | 20、21 |
+| R6 干预可对照 | 派工 [#260](https://github.com/Grant-Huang/MOM-MCP/issues/260) | 已派工，等 bot-4 回复；AgentDeck 只要方向对比，不设阈值 | 11 |
+| R7 补充字段（标准节拍、交期、计划停机与班次日历） | 派工 [#263](https://github.com/Grant-Huang/MOM-MCP/issues/263) | 已派工，等 bot-4 回复现状与首期字段方案；建议到货时间延后（待用户确认） | 18、22 |
+| R8 写动作评估（降低负荷、催料、调整换型顺序） | 派工 [#264](https://github.com/Grant-Huang/MOM-MCP/issues/264) | 已派工，只评估不默认提供；是否提供待用户确认 | 17、18 |
+| R9 预热两档 | 派工 [#261](https://github.com/Grant-Huang/MOM-MCP/issues/261) | 已派工，等 bot-4 回复；7 天细档和 90 天粗档为验收候选 | M1-AC09 |
+| 文档对接 | 派工 [#262](https://github.com/Grant-Huang/MOM-MCP/issues/262) | 已派工：MOM-MCP 文档改为与 AgentDeck 对接，旧仓库引用清理；验收命令依赖旧仓库副本的部分先出清单 | 全部 |
+
+规则：
+1. MOM-MCP 的会签与派工单留在它自己的仓库，不搬到 AgentDeck（它的规范和 `Closes #N` 关闭关系都按仓库内处理）。
+2. 凡提给用户的会签：与已有决策和我的建议一致、不扩大范围的，bot-0 按用户授权代签；其余在对话里问用户。每次代签都记在对应决策里。
+3. 旧仓库 multi-agent-conv-mvp 已过时（用户说明），bot-0 不访问它；bot-4 在 #248 回复里引用的旧单（#758 到 #762、#776 到 #778）不再作为交付依据，现状由各派工单里 bot-4 的回复为准。
+
 ## 接口
 两条线之间只通过 R 编号对接。AgentDeck 工单的 `mom_mcp` 字段写明依赖的 R 编号。
