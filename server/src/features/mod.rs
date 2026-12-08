@@ -4,6 +4,7 @@
 pub mod auth;
 pub mod chat;
 pub mod health;
+pub mod world;
 
 use crate::app::AppState;
 use axum::Router;
@@ -15,4 +16,5 @@ pub fn router() -> Router<Arc<AppState>> {
         .merge(health::routes())
         .merge(auth::routes())
         .merge(chat::routes())
+        .merge(world::routes())
 }

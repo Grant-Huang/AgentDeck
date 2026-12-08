@@ -148,6 +148,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/world/clock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 仿真世界时钟、调速比例、指纹对齐状态（只读，须登录；数据来自 MOM-MCP 只读通道） */
+        get: operations["getWorldClock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/world/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 能力目录里登记的世界读能力（字段、更新频率、粒度；须登录） */
+        get: operations["getWorldCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -208,6 +242,54 @@ export interface components {
             status: "success";
             data: {
                 message: components["schemas"]["ChatMessage"];
+            };
+        };
+        WorldClockResponse: {
+            /** @enum {string} */
+            status: "success";
+            data: {
+                /** @description 是否仿真世界（仿真标识） */
+                simulated: boolean;
+                scenario: string;
+                scenario_version: number;
+                clock: {
+                    /** @description 世界时钟，虚拟分钟；第 0 分钟是第 1 天 00:00 */
+                    minute: number;
+                    /** @description 第几天，从 1 起 */
+                    day: number;
+                    hour: number;
+                    minute_of_hour: number;
+                };
+                /** @description 调速比例（每秒推进的虚拟分钟数），取宿主的调度配置；取不到为 null，页面显示“未知”，不得当作 1 倍 */
+                speed_ratio: number | null;
+                /**
+                 * @description 场景指纹核对结果；只有 aligned 表示已对齐
+                 * @enum {string}
+                 */
+                alignment: "aligned" | "fingerprint_missing" | "not_checked";
+            };
+        };
+        WorldCapability: {
+            id: string;
+            world: string;
+            /** @enum {string} */
+            world_type: "simulation" | "real";
+            /** @enum {string} */
+            effect: "read";
+            /** @enum {string} */
+            channel: "read-only";
+            tool: string;
+            fields: string[];
+            update_frequency: string;
+            granularity: string;
+            history: string;
+            error_code: string;
+        };
+        WorldCapabilitiesResponse: {
+            /** @enum {string} */
+            status: "success";
+            data: {
+                capabilities: components["schemas"]["WorldCapability"][];
             };
         };
     };
@@ -438,6 +520,48 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": string;
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getWorldClock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorldClockResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getWorldCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorldCapabilitiesResponse"];
                 };
             };
             default: components["responses"]["Error"];

@@ -13,7 +13,17 @@ mom_mcp = ["R10"]
 mock = "如 MOM-MCP 读不到世界时钟，用登记过的 Mock 顶替并在清单登记（调速比例不属此项，取宿主自己的调度配置，见决策 049）"  # 用 Mock 顶替的 MOM-MCP 能力；空表示无
 user_decides = [
 ]
-scope = []   # 可改范围；01 合并、目录结构确认后补全，且必须在开工前补好
+scope = [   # 可改范围（按 01 的目录约定）；共享登记点（路由、迁移、契约、依赖、错误码）可按“只追加”改，不用列出
+  "server/src/features/world/**",
+  "server/tests/world*",            # 含测试替身脚本 world_fake_mom.py
+  "server/src/main.rs",             # 启动时接入世界只需在这里加一次调用（不属于共享登记点清单）
+  "web/src/features/world/**",
+  "web/tests/world*.spec.ts",
+  "scripts/dev.sh",
+  "scripts/world/**",
+  "Makefile",
+  "README.md",
+]
 escalate_if = [
   "MOM-MCP 的只读接口与 #248 文档不一致或缺失：记录并请你协调，不自行猜测",
   "需要执行写动作时（属后续工单）",

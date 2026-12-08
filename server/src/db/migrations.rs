@@ -40,6 +40,16 @@ pub const CORE_MIGRATIONS: &[&str] = &[
          created_at INTEGER NOT NULL
      );
      CREATE INDEX idx_chat_message_session ON chat_message(session_id, id);",
+    // 4：世界读取留痕（工单 03）。每次从只读通道读世界都记一行；
+    // detail 里不得出现种子、运行编号或场景指纹（只记结果与世界分钟）
+    "CREATE TABLE world_read_audit (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         at INTEGER NOT NULL,
+         tool TEXT NOT NULL,
+         ok INTEGER NOT NULL CHECK (ok IN (0,1)),
+         world_minute INTEGER,
+         detail TEXT NOT NULL
+     );",
 ];
 
 /// 模式库（业务模式的数据：批准、动作账本、案例状态等）的迁移。

@@ -18,6 +18,9 @@ pub struct AppState {
     /// 云端模型接口配置（工单 15）。环境变量没配齐时是 None，聊天接口据此报
     /// E_MODEL_NOT_CONFIGURED；测试直接改这个字段注入配置，避免环境变量互相干扰。
     pub model: Option<crate::features::chat::model::ModelConfig>,
+    /// 仿真世界的只读连接（工单 03）。默认未接入；`main` 在启动时按环境变量接入，
+    /// 测试直接改这个字段注入。
+    pub world: crate::features::world::WorldState,
 }
 
 impl AppState {
@@ -42,6 +45,7 @@ impl AppState {
                 env_port("AGENTDECK_WEB_PORT", 5173),
             ],
             model: crate::features::chat::model::ModelConfig::from_env(),
+            world: crate::features::world::WorldState::disabled(),
         })
     }
 }

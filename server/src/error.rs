@@ -38,11 +38,15 @@ pub enum ErrorCode {
     ModelNotConfigured,
     /// 云端模型请求失败或返回错误（工单 15）
     ModelUpstream,
+    /// 仿真世界的只读来源不可用：未接入、通道出错或读数无效（工单 03）
+    WorldUnavailable,
+    /// 启动时场景指纹与期望值不一致，已停在发布只读绑定之前（工单 03，不经 HTTP）
+    WorldFingerprint,
 }
 
 impl ErrorCode {
     /// 全部错误码，登记表的“唯一对照物”。
-    pub const ALL: [ErrorCode; 13] = [
+    pub const ALL: [ErrorCode; 15] = [
         ErrorCode::RouteNoAgent,
         ErrorCode::HttpHost,
         ErrorCode::BadRequest,
@@ -56,6 +60,8 @@ impl ErrorCode {
         ErrorCode::AuthOrigin,
         ErrorCode::ModelNotConfigured,
         ErrorCode::ModelUpstream,
+        ErrorCode::WorldUnavailable,
+        ErrorCode::WorldFingerprint,
     ];
 
     /// 错误码字符串（对外可见）。
@@ -74,6 +80,8 @@ impl ErrorCode {
             ErrorCode::AuthOrigin => "E_AUTH_ORIGIN",
             ErrorCode::ModelNotConfigured => "E_MODEL_NOT_CONFIGURED",
             ErrorCode::ModelUpstream => "E_MODEL_UPSTREAM",
+            ErrorCode::WorldUnavailable => "E_WORLD_UNAVAILABLE",
+            ErrorCode::WorldFingerprint => "E_WORLD_FINGERPRINT",
         }
     }
 
@@ -93,6 +101,8 @@ impl ErrorCode {
             ErrorCode::AuthOrigin => Some(403),
             ErrorCode::ModelNotConfigured => Some(503),
             ErrorCode::ModelUpstream => Some(502),
+            ErrorCode::WorldUnavailable => Some(503),
+            ErrorCode::WorldFingerprint => None,
         }
     }
 }

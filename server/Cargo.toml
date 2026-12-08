@@ -7,7 +7,7 @@ publish = false
 [dependencies]
 # HTTP 框架（与 MOM-MCP 一致，便于以后共用经验）
 axum = "0.8"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "process", "io-util", "time", "sync"] }
 # SQLite：bundled 表示自带 SQLite，干净机器上不用另装
 rusqlite = { version = "0.38", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
