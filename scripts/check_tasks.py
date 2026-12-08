@@ -11,7 +11,7 @@ fm = tomllib.load(open("docs/maps/feature-map.toml", "rb"))
 em = tomllib.load(open("docs/maps/experience-map.toml", "rb"))
 FEAT = {f["id"] for f in fm["feature"]}; CASE = {c["id"] for c in fm["case"]}; SCR = {s["id"] for s in em["screen"]}
 
-REQ = ["id","title","module","risk","wave","status","depends","paths_allowed","features","cases","screens","provides","consumes","escalate_if"]
+REQ = ["id","title","owner","module","risk","wave","status","depends","paths_allowed","features","cases","screens","provides","consumes","escalate_if"]
 tasks = {}
 for f in sorted(glob.glob("tasks/T*.md")):
     m = re.match(r"\+\+\+\n(.*?)\n\+\+\+\n", open(f, encoding="utf-8").read(), re.S)
@@ -34,6 +34,15 @@ for f in sorted(glob.glob("tasks/T*.md")):
         fail(f"{t['id']} 不得改 contracts/（只属 T00）")
     for p in t["paths_allowed"]:
         if p.startswith(("docs/PRODUCT","decisions")): fail(f"{t['id']} 不得改 {p}")
+
+# 负责人必须是 A、B、C 或“协调”；同一负责人在同一波只能有一个任务
+OWNERS = {"A", "B", "C", "协调"}
+seen = {}
+for i, t in tasks.items():
+    if t.get("owner") not in OWNERS: fail(f"{i} owner 非法：{t.get('owner')}")
+    k = (t.get("owner"), t.get("wave"))
+    if k in seen: fail(f"负责人 {k[0]} 在第 {k[1]} 波同时有两个任务：{seen[k]}、{i}")
+    seen[k] = i
 
 # 依赖：存在、无环、波次递增
 def anc(i, seen=()):
