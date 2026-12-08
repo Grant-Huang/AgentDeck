@@ -233,6 +233,10 @@ General 通过结构化 action（tool_call / final）循环调用工具。研究
 
 依据 PRODUCT CH-G4（decisions/033）。外部系统只经符合标准的连接器接入；World Adapter 是第一个连接器。6 条要求、World Adapter 现状和逐步补齐计划见 [CONNECTOR_STANDARD.md](CONNECTOR_STANDARD.md)。协议默认 MCP，Agent 接入走 ACP/A2A。
 
+## 概念词表（草案）
+
+依据 decisions/034、041。固定词表是“AI 拆出的需求”和“能力目录”之间的桥：AI 只能选词表里的概念，程序做集合比较，判定具备、部分具备、缺失。不自建大本体，名称对照 ISO 22400 与 ISA-95，与 World Adapter 的本体与映射共用一份。M1 只收 12 个概念，见 [CONCEPT_VOCAB.md](CONCEPT_VOCAB.md)，新增须用户确认。
+
 ## 图表能力卡（草案）
 
 依据 PRODUCT CH-P10（decisions/035）。

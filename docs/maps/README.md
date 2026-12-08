@@ -1,4 +1,4 @@
-# 功能地图与体验地图（草案）
+# 功能地图与体验地图（M1 起点，decisions/042）
 
 - `feature-map.toml`：功能（`[[feature]]`）与验收用例（`[[case]]`）。用例引用功能、来源（ROADMAP 验收、M1_SCENARIOS 场景）、MOM-MCP 需求（R1–R10，见 MOM-MCP#248）、测试层。
 - `experience-map.toml`：旅程（`[[journey]]`）与体验项（`[[screen]]`，每个画面带状态与检查规则）。体验项引用功能。

@@ -1,5 +1,5 @@
 schema_version = 1
-status = "draft"   # 草案：由 ROADMAP 与 M1_SCENARIOS 派生，未经逐条确认；全部 planned，尚无任何测试
+status = "confirmed"   # 已获用户同意作为 M1 起点（decisions/042）；全部 planned，尚无测试
 milestone = "M1"
 
 [[feature]]

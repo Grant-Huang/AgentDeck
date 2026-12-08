@@ -1,6 +1,6 @@
 # 开发围栏与并行开发规则（草案）
 
-**状态：草案，待你确认。** 本文不是决策。来源是 MOM-MCP 的[七层围栏遵从计划](https://github.com/Grant-Huang/MOM-MCP/blob/claude/epic-tesla-xhrmr4/docs/governance/GUARDRAIL_ADOPTION_PLAN.md)（L1–L7、风险 R0–R3、证据 T1–T3）；我按 AgentDeck 的情况改写，没有照搬。MOM-MCP 自己的登记表里，多数围栏也仍是“拟试点”，平台强制项标 `NOT_VERIFIED`（未核实）。AgentDeck 同样**不提前宣称已强制**。
+**状态：已采用（decisions/042），细则仍可调整。**来源是 MOM-MCP 的[七层围栏遵从计划](https://github.com/Grant-Huang/MOM-MCP/blob/claude/epic-tesla-xhrmr4/docs/governance/GUARDRAIL_ADOPTION_PLAN.md)（L1–L7、风险 R0–R3、证据 T1–T3）；我按 AgentDeck 的情况改写，没有照搬。MOM-MCP 自己的登记表里，多数围栏也仍是“拟试点”，平台强制项标 `NOT_VERIFIED`（未核实）。AgentDeck 同样**不提前宣称已强制**。
 
 为什么要：以后会有多个 Agent 并行开发不同模块。没有围栏，常见的坏事是：改了别人模块的接口、自己写自己审、测试被悄悄跳过、验收用例没人登记。
 
@@ -54,7 +54,5 @@
 ## 5. 检查节奏
 PR（按改动范围）→ 每日（累计回归）→ 每周（架构漂移、误报、测试盲区，最多提 3 条建议）→ 里程碑（候选 SHA 上跑真实浏览器与 MOM-MCP，结论 PASS / CONDITIONAL / BLOCKED，由你签收）。节奏沿用 MOM-MCP 的做法，具体落地待你确认。
 
-## 6. 需要你确认的事（见 OPEN_ISSUES C 组）
-1. 整体做法（七层 + 两张地图）是否采用？
-2. 模块划分与风险分级是否合适？
-3. 平台强制（受保护分支、必需检查、谁能合并）要由你在 GitHub 里设置；我无法替你验证，只能给出清单。
+## 6. 仍待你操作的事
+平台强制（受保护分支、必需检查、谁能合并）要由你在 GitHub 里设置；我无法替你验证，只能给出清单。
