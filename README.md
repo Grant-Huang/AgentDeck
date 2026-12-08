@@ -26,10 +26,12 @@
 | 地图 | [docs/maps/README.md](docs/maps/README.md) | 功能地图与体验地图（`feature-map.toml`、`experience-map.toml`） |
 | 输入资料（来源原文，不在此改写） | [docs/inputs/SIM_SCENARIOS.md](docs/inputs/SIM_SCENARIOS.md) | 四个仿真车间的场景设计 |
 | | [docs/inputs/WORLD_ADAPTER_MES_INTEGRATION_DESIGN.md](docs/inputs/WORLD_ADAPTER_MES_INTEGRATION_DESIGN.md) | 统一接入 MES 与员工授权（设计提案） |
+| 开发任务单（草案） | [tasks/README.md](tasks/README.md) | 并行开发的任务单与全局规则 |
 | 历史 | [decisions/](decisions/) | 决策记录，一个文件一个决策 |
 
 ## 检查
 ```bash
 python3 scripts/check_docs.py   # 文档对齐的机械检查
 python3 scripts/check_maps.py   # 功能地图与体验地图的引用检查
+python3 scripts/check_tasks.py  # 任务单校验（路径不重叠、依赖无环）
 ```

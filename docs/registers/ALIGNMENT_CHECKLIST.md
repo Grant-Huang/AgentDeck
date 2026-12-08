@@ -3,7 +3,7 @@
 每个阶段结束（里程碑收尾、一批决策落地、开新模块之前）按本清单审一遍。**先跑自动检查，再按人工项逐条审，最后把结果写进最下面的“最近一次审查”，覆盖上一次的**（历史靠 git，不在本文累积）。
 
 ```bash
-python3 scripts/check_docs.py && python3 scripts/check_maps.py
+python3 scripts/check_docs.py && python3 scripts/check_maps.py && python3 scripts/check_tasks.py
 ```
 
 ## 一、规则（决策 043）
@@ -51,6 +51,7 @@ python3 scripts/check_docs.py && python3 scripts/check_maps.py
 | X1 | 同一件事没有两份写法：用事实归属表逐项核对 | 人工 |
 | X2 | 各文档读起来不啰嗦：段落没有重复上文，表格与正文不重复 | 人工 |
 | M1 | 功能地图引用的功能、用例都存在，每个功能至少一个用例 | 自动（check_maps） |
+| K1 | 任务单合规：路径不重叠、依赖无环、引用存在、契约只属 T00 | 自动（check_tasks） |
 | F1 | 与 MOM-MCP 的需求单（#248）一致 | 人工 |
 
 ## 四、最近一次审查（首次，对应 decisions/043）
