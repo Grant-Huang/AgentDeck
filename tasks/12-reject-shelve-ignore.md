@@ -2,6 +2,8 @@
 id = "12"
 title = "驳回、搁置、忽略"
 status = "ready-for-agent"
+issue = 13   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-2"
 risk = "R2"
 blocked_by = ["08"]
 features = ["AD-F04"]

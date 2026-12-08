@@ -2,6 +2,8 @@
 id = "08"
 title = "看到候选方案与批准卡"
 status = "ready-for-agent"
+issue = 9   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-2"
 risk = "R2"
 blocked_by = ["07"]
 features = ["AD-F05"]

@@ -2,6 +2,8 @@
 id = "11"
 title = "改派到别的机床"
 status = "ready-for-agent"
+issue = 12   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-2"
 risk = "R3"
 blocked_by = ["10"]
 features = ["AD-F05", "AD-F07"]

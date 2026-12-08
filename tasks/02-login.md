@@ -2,6 +2,8 @@
 id = "02"
 title = "口令登录"
 status = "ready-for-agent"
+issue = 3   # GitHub issue 编号（工作队列；规格以本文件为准）
+assignee = "bot-1"
 risk = "R3"
 blocked_by = ["01"]
 features = ["AD-F01"]
