@@ -5,7 +5,7 @@
 ## 开工前按顺序读
 1. [AGENTS.md](AGENTS.md)：协作约定（语言、文档规则、不沿用旧代码、提交前的检查）。
 2. [docs/GOVERNANCE.md](docs/GOVERNANCE.md)：开发围栏、分工与交叉审查规则。
-3. [tasks/README.md](tasks/README.md) 与你领到的那张任务单：范围、对应的验收用例、停下问人的条件。
+3. [tasks/README.md](tasks/README.md) 与你领到的那张工单：要做成什么、验收勾选项、可改范围、停下问人的条件。
 4. 任务单引用的设计文档，入口见 [README.md](README.md)。
 
 ## 提交前

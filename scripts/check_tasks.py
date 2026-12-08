@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""任务单校验（GOVERNANCE L3“执行隔离”）。退出码 0 = 通过；1 = 有失败项。
-检查：必填字段、编号唯一、前置任务存在且无环、波次与依赖一致、引用的功能/用例/画面存在、
-同时进行的任务路径不重叠、contracts/ 只属 T00、被消费的契约必须来自前置任务。"""
+"""工单校验（GOVERNANCE L3“执行隔离”；工单格式参照 mattpocock/skills 的 to-tickets）。退出码 0 = 通过；1 = 有失败项。
+检查：必填字段、编号唯一且按依赖顺序（阻塞者编号更小）、依赖存在且无环、引用的功能/用例/画面存在、
+正文含必需段落与验收勾选项、正文不写文件路径、可开工（前沿）的工单必须已有可改范围且彼此不重叠。"""
 import glob, re, sys, tomllib
 
 errs = []
@@ -10,75 +10,68 @@ def fail(m): errs.append(m)
 fm = tomllib.load(open("docs/maps/feature-map.toml", "rb"))
 em = tomllib.load(open("docs/maps/experience-map.toml", "rb"))
 FEAT = {f["id"] for f in fm["feature"]}; CASE = {c["id"] for c in fm["case"]}; SCR = {s["id"] for s in em["screen"]}
+REQ = ["id","title","status","risk","blocked_by","features","cases","screens","mom_mcp","mock","user_decides","scope","escalate_if"]
+STATUS = ("ready-for-agent", "in-progress", "done")
 
-REQ = ["id","title","owner","module","risk","wave","status","depends","paths_allowed","features","cases","screens","provides","consumes","escalate_if"]
 tasks = {}
-for f in sorted(glob.glob("tasks/T*.md")):
-    m = re.match(r"\+\+\+\n(.*?)\n\+\+\+\n", open(f, encoding="utf-8").read(), re.S)
+for f in sorted(glob.glob("tasks/[0-9][0-9]-*.md")):
+    txt = open(f, encoding="utf-8").read()
+    m = re.match(r"\+\+\+\n(.*?)\n\+\+\+\n(.*)", txt, re.S)
     if not m: fail(f"{f} 缺少 +++ 文件头"); continue
-    t = tomllib.loads(m.group(1))
+    t = tomllib.loads(m.group(1)); body = m.group(2)
     for k in REQ:
         if k not in t: fail(f"{f} 缺少字段 {k}")
-    if t.get("id") in tasks: fail(f"任务编号重复 {t.get('id')}")
-    tasks[t["id"]] = t
-    if t.get("risk") not in ("R0","R1","R2","R3"): fail(f"{t['id']} risk 非法")
-    if t["id"] != "T00" and not (t["features"] or t["cases"]): fail(f"{t['id']} 没有对应功能或用例")
-    if not t["escalate_if"]: fail(f"{t['id']} 没写 escalate_if")
+    i = t.get("id")
+    if not f.split("/")[-1].startswith(f"{i}-"): fail(f"{f} 文件名与 id {i} 不符")
+    if i in tasks: fail(f"工单编号重复 {i}")
+    tasks[i] = t
+    if t.get("status") not in STATUS: fail(f"{i} status 非法：{t.get('status')}")
+    if t.get("risk") not in ("R0","R1","R2","R3"): fail(f"{i} risk 非法")
+    if not (t["features"] or t["cases"]): fail(f"{i} 没有对应功能或用例")
+    if not t["escalate_if"]: fail(f"{i} 没写 escalate_if")
     for x in t["features"]:
-        if x not in FEAT: fail(f"{t['id']} 引用了不存在的功能 {x}")
+        if x not in FEAT: fail(f"{i} 引用了不存在的功能 {x}")
     for x in t["cases"]:
-        if x not in CASE: fail(f"{t['id']} 引用了不存在的用例 {x}")
+        if x not in CASE: fail(f"{i} 引用了不存在的用例 {x}")
     for x in t["screens"]:
-        if x not in SCR: fail(f"{t['id']} 引用了不存在的画面 {x}")
-    if t["id"] != "T00" and any(p.startswith("contracts") for p in t["paths_allowed"]):
-        fail(f"{t['id']} 不得改 contracts/（只属 T00）")
-    for p in t["paths_allowed"]:
-        if p.startswith(("docs/PRODUCT","decisions")): fail(f"{t['id']} 不得改 {p}")
+        if x not in SCR: fail(f"{i} 引用了不存在的画面 {x}")
+    for h in ("**What to build:**", "**Blocked by:**", "**Status:**"):
+        if h not in body: fail(f"{i} 正文缺少 {h}")
+    if not re.search(r"^- \[[ x]\] ", body, re.M): fail(f"{i} 没有验收勾选项")
+    # skill：工单里避免具体文件路径（很快过时）；可改范围放在 scope 字段
+    for p in re.findall(r"`([\w./-]+\.(?:rs|ts|tsx|toml|md|py|json|sql|sh))`", body):
+        fail(f"{i} 正文写了文件路径 {p}")
+    for p in t["scope"]:
+        if p.startswith(("docs/PRODUCT", "decisions")): fail(f"{i} 不得改 {p}")
 
-# 负责人必须是 A、B、C 或“协调”；同一负责人在同一波只能有一个任务
-OWNERS = {"A", "B", "C", "协调"}
-seen = {}
-for i, t in tasks.items():
-    if t.get("owner") not in OWNERS: fail(f"{i} owner 非法：{t.get('owner')}")
-    k = (t.get("owner"), t.get("wave"))
-    if k in seen: fail(f"负责人 {k[0]} 在第 {k[1]} 波同时有两个任务：{seen[k]}、{i}")
-    seen[k] = i
-
-# 依赖：存在、无环、波次递增
+# 依赖：存在、无环、阻塞者编号更小（按依赖顺序编号）
 def anc(i, seen=()):
     out = set()
-    for d in tasks[i]["depends"]:
-        if d not in tasks: fail(f"{i} 依赖不存在的任务 {d}"); continue
-        if d == i or d in seen: fail(f"{i} 的依赖出现环"); continue
+    for d in tasks[i]["blocked_by"]:
+        if d not in tasks: fail(f"{i} 依赖不存在的工单 {d}"); continue
+        if d >= i: fail(f"{i} 的阻塞者 {d} 编号必须更小")
+        if d in seen or d == i: fail(f"{i} 的依赖出现环"); continue
         out |= {d} | anc(d, seen + (i,))
     return out
 A = {i: anc(i) for i in tasks}
-for i, t in tasks.items():
-    for d in t["depends"]:
-        if d in tasks and tasks[d]["wave"] >= t["wave"]: fail(f"{i} 的波次({t['wave']})必须大于前置 {d} 的波次({tasks[d]['wave']})")
 
-# 同时进行（互不为前置）的任务，路径不得重叠
+# 前沿：未完成且阻塞者都已完成。前沿工单必须已有范围，且彼此不重叠
+done = {i for i, t in tasks.items() if t["status"] == "done"}
+front = [i for i, t in tasks.items() if t["status"] != "done" and set(t["blocked_by"]) <= done]
 def segs(p): return [s for s in p.split("/") if s != "**"]
 def overlap(a, b):
-    sa, sb = segs(a), segs(b)
-    return all(x == y or "*" in x or "*" in y for x, y in zip(sa, sb))
-ids = sorted(tasks)
-for x in range(len(ids)):
-    for y in range(x + 1, len(ids)):
-        i, j = ids[x], ids[y]
-        if i in A[j] or j in A[i]: continue
-        for pa in tasks[i]["paths_allowed"]:
-            for pb in tasks[j]["paths_allowed"]:
-                if overlap(pa, pb): fail(f"{i} 与 {j} 可同时进行，但路径重叠：{pa} ~ {pb}")
+    return all(x == y or "*" in x or "*" in y for x, y in zip(segs(a), segs(b)))
+for i in front:
+    if not tasks[i]["scope"]: fail(f"{i} 已可开工但没有可改范围（scope）")
+for x in range(len(front)):
+    for y in range(x + 1, len(front)):
+        for pa in tasks[front[x]]["scope"]:
+            for pb in tasks[front[y]]["scope"]:
+                if overlap(pa, pb): fail(f"{front[x]} 与 {front[y]} 可同时开工，但范围重叠：{pa} ~ {pb}")
 
-# 被消费的契约，若是别的任务 provides 的，提供者必须是前置
-prov = {p: i for i, t in tasks.items() for p in t["provides"]}
-for i, t in tasks.items():
-    for c in t["consumes"]:
-        if c in prov and prov[c] != i and prov[c] not in A[i]: fail(f"{i} 使用了 {c}，但其提供者 {prov[c]} 不是前置任务")
-
-uncovered = sorted(FEAT - {f for t in tasks.values() for f in t["features"]})
-print(f"任务 {len(tasks)} 张；第一批未覆盖的 M1 功能 {len(uncovered)} 个：{', '.join(uncovered)}")
+uncovered = sorted(CASE - {c for t in tasks.values() for c in t["cases"]})
+print(f"工单 {len(tasks)} 张；已完成 {len(done)}；当前可开工（前沿）：{', '.join(front) or '无'}")
+print(f"尚未被任何工单覆盖的用例 {len(uncovered)} 个：{', '.join(uncovered)}")
 print(f"检查完成：{len(errs)} 项失败")
 for e in errs: print("错误：", e)
 sys.exit(1 if errs else 0)
