@@ -3,6 +3,7 @@ import { AuthGate } from "./features/auth/AuthGate";
 import { DesktopHome } from "./features/auth/DesktopHome";
 import { HealthPanel } from "./features/health/HealthPanel";
 import { ChatBox } from "./features/chat/ChatBox";
+import { WorldClockBar } from "./features/world/WorldClockBar";
 
 export function App() {
   return (
@@ -10,6 +11,7 @@ export function App() {
       <h1>AgentDeck</h1>
       <HealthPanel />
       <AuthGate>
+        <WorldClockBar />
         <DesktopHome />
         <ChatBox />
       </AuthGate>

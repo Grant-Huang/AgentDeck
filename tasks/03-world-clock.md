@@ -15,7 +15,8 @@ user_decides = [
 ]
 scope = [   # 可改范围（按 01 的目录约定）；共享登记点（路由、迁移、契约、依赖、错误码）可按“只追加”改，不用列出
   "server/src/features/world/**",
-  "server/tests/world*.rs",
+  "server/tests/world*",            # 含测试替身脚本 world_fake_mom.py
+  "server/src/main.rs",             # 启动时接入世界只需在这里加一次调用（不属于共享登记点清单）
   "web/src/features/world/**",
   "web/tests/world*.spec.ts",
   "scripts/dev.sh",

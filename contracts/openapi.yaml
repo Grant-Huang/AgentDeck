@@ -139,6 +139,32 @@ paths:
                 type: string
         default:
           $ref: "#/components/responses/Error"
+  /api/world/clock:
+    get:
+      summary: 仿真世界时钟、调速比例、指纹对齐状态（只读，须登录；数据来自 MOM-MCP 只读通道）
+      operationId: getWorldClock
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorldClockResponse"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/world/capabilities:
+    get:
+      summary: 能力目录里登记的世界读能力（字段、更新频率、粒度；须登录）
+      operationId: getWorldCapabilities
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorldCapabilitiesResponse"
+        default:
+          $ref: "#/components/responses/Error"
 components:
   requestBodies:
     Passphrase:
@@ -274,3 +300,81 @@ components:
           properties:
             message:
               $ref: "#/components/schemas/ChatMessage"
+    WorldClockResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [simulated, scenario, scenario_version, clock, speed_ratio, alignment]
+          properties:
+            simulated:
+              type: boolean
+              description: 是否仿真世界（仿真标识）
+            scenario:
+              type: string
+            scenario_version:
+              type: integer
+            clock:
+              type: object
+              required: [minute, day, hour, minute_of_hour]
+              properties:
+                minute:
+                  type: integer
+                  description: 世界时钟，虚拟分钟；第 0 分钟是第 1 天 00:00
+                day:
+                  type: integer
+                  description: 第几天，从 1 起
+                hour:
+                  type: integer
+                minute_of_hour:
+                  type: integer
+            speed_ratio:
+              type: number
+              nullable: true
+              description: 调速比例（每秒推进的虚拟分钟数），取宿主的调度配置；取不到为 null，页面显示“未知”，不得当作 1 倍
+            alignment:
+              type: string
+              enum: [aligned, fingerprint_missing, not_checked]
+              description: 场景指纹核对结果；只有 aligned 表示已对齐
+    WorldCapability:
+      type: object
+      required: [id, world, world_type, effect, channel, tool, fields, update_frequency, granularity, history, error_code]
+      properties:
+        id: { type: string }
+        world: { type: string }
+        world_type:
+          type: string
+          enum: [simulation, real]
+        effect:
+          type: string
+          enum: [read]
+        channel:
+          type: string
+          enum: [read-only]
+        tool: { type: string }
+        fields:
+          type: array
+          items: { type: string }
+        update_frequency: { type: string }
+        granularity: { type: string }
+        history: { type: string }
+        error_code: { type: string }
+    WorldCapabilitiesResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [capabilities]
+          properties:
+            capabilities:
+              type: array
+              items:
+                $ref: "#/components/schemas/WorldCapability"
