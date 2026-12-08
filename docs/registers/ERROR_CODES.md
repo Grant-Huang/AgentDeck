@@ -10,3 +10,8 @@ API 错误统一返回说明与错误码（DESIGN“工程结构与数据”）�
 | `E_NOT_FOUND` | 404 | 找不到资源或接口 | 工单 01 |
 | `E_DB_SCHEMA_AHEAD` | 409 | 数据库版本比程序新，已禁止写入 | DESIGN“工程结构与数据” |
 | `E_INTERNAL` | 500 | 未预料的内部错误 | 工单 01 |
+| `E_AUTH_REQUIRED` | 401 | 未登录或登录已失效 | 工单 02 |
+| `E_AUTH_BAD_PASSPHRASE` | 401 | 口令错误 | 工单 02 |
+| `E_AUTH_NOT_SET` | 409 | 还没有设置口令，需先在首次启动页面设置 | 工单 02 |
+| `E_AUTH_ALREADY_SET` | 409 | 口令已设置，不能再次通过设置接口修改 | 工单 02 |
+| `E_AUTH_ORIGIN` | 403 | 请求的 Origin 缺失或不合法（防跨站请求） | DESIGN“安全、身份与审批” |

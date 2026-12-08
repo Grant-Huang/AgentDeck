@@ -24,17 +24,32 @@ pub enum ErrorCode {
     DbSchemaAhead,
     /// 未预料的内部错误
     Internal,
+    /// 未登录或登录已失效（工单 02）
+    AuthRequired,
+    /// 口令错误（工单 02）
+    AuthBadPassphrase,
+    /// 还没有设置口令，需先设置（工单 02）
+    AuthNotSet,
+    /// 口令已设置，不能重复设置（工单 02）
+    AuthAlreadySet,
+    /// 请求的 Origin 不合法或缺失（工单 02）
+    AuthOrigin,
 }
 
 impl ErrorCode {
     /// 全部错误码，登记表的“唯一对照物”。
-    pub const ALL: [ErrorCode; 6] = [
+    pub const ALL: [ErrorCode; 11] = [
         ErrorCode::RouteNoAgent,
         ErrorCode::HttpHost,
         ErrorCode::BadRequest,
         ErrorCode::NotFound,
         ErrorCode::DbSchemaAhead,
         ErrorCode::Internal,
+        ErrorCode::AuthRequired,
+        ErrorCode::AuthBadPassphrase,
+        ErrorCode::AuthNotSet,
+        ErrorCode::AuthAlreadySet,
+        ErrorCode::AuthOrigin,
     ];
 
     /// 错误码字符串（对外可见）。
@@ -46,6 +61,11 @@ impl ErrorCode {
             ErrorCode::NotFound => "E_NOT_FOUND",
             ErrorCode::DbSchemaAhead => "E_DB_SCHEMA_AHEAD",
             ErrorCode::Internal => "E_INTERNAL",
+            ErrorCode::AuthRequired => "E_AUTH_REQUIRED",
+            ErrorCode::AuthBadPassphrase => "E_AUTH_BAD_PASSPHRASE",
+            ErrorCode::AuthNotSet => "E_AUTH_NOT_SET",
+            ErrorCode::AuthAlreadySet => "E_AUTH_ALREADY_SET",
+            ErrorCode::AuthOrigin => "E_AUTH_ORIGIN",
         }
     }
 
@@ -58,6 +78,11 @@ impl ErrorCode {
             ErrorCode::NotFound => Some(404),
             ErrorCode::DbSchemaAhead => Some(409),
             ErrorCode::Internal => Some(500),
+            ErrorCode::AuthRequired => Some(401),
+            ErrorCode::AuthBadPassphrase => Some(401),
+            ErrorCode::AuthNotSet => Some(409),
+            ErrorCode::AuthAlreadySet => Some(409),
+            ErrorCode::AuthOrigin => Some(403),
         }
     }
 }

@@ -12,6 +12,12 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal
 rusqlite = { version = "0.38", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# 口令哈希：Argon2 是目前通行的“慢哈希”，专门防暴力破解（只存哈希，不存明文）
+argon2 = "0.5"
+# 随机数（盐与会话令牌）：直接取系统安全随机源
+getrandom = "0.3"
+# 会话令牌入库前先取 SHA-256，库泄露也拿不到可用凭证
+sha2 = "0.10"
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

@@ -13,6 +13,8 @@ pub struct AppState {
     pub core: Db,
     /// 模式库
     pub mode: Db,
+    /// 允许出现在 Host / Origin 里的端口：服务端自己的端口，以及开发时前端页面的端口
+    pub allowed_ports: Vec<u16>,
 }
 
 impl AppState {
@@ -32,13 +34,30 @@ impl AppState {
                 "mode",
                 migrations::MODE_MIGRATIONS,
             )?,
+            allowed_ports: vec![
+                env_port("AGENTDECK_PORT", 8787),
+                env_port("AGENTDECK_WEB_PORT", 5173),
+            ],
         })
     }
+}
+
+/// 读端口环境变量，没设置或不合法就用默认值。
+fn env_port(name: &str, default: u16) -> u16 {
+    std::env::var(name)
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(default)
 }
 
 /// 构造总路由（测试与正式运行共用）。
 pub fn build_router(state: Arc<AppState>) -> Router {
     features::router()
         .fallback(|| async { ApiError::new(ErrorCode::NotFound, "接口不存在") })
+        // Host 校验在所有处理之前：非法 Host 一律 403（工单 02）
+        .layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            features::auth::guard::host_guard,
+        ))
         .with_state(state)
 }

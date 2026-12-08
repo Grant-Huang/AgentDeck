@@ -8,6 +8,24 @@ pub const CORE_MIGRATIONS: &[&str] = &[
     // 1：元数据表。键值对，用来证明“前端 → 服务端 → 数据库”走通
     "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
      INSERT INTO meta (key, value) VALUES ('kind', 'core');",
+    // 2：口令登录（工单 02）。只存口令哈希与会话令牌的哈希，绝不存明文
+    "CREATE TABLE auth_credential (
+         id INTEGER PRIMARY KEY CHECK (id = 1),  -- 只允许一行：整个桌面只有一个口令
+         passphrase_hash TEXT NOT NULL,
+         created_at INTEGER NOT NULL
+     );
+     CREATE TABLE auth_session (
+         token_hash TEXT PRIMARY KEY,  -- 令牌的 SHA-256，不是令牌本身
+         created_at INTEGER NOT NULL,
+         expires_at INTEGER NOT NULL
+     );
+     -- 登录、拒绝等事件的留痕；detail 里不得出现口令或令牌
+     CREATE TABLE auth_audit (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         at INTEGER NOT NULL,
+         event TEXT NOT NULL,
+         detail TEXT NOT NULL
+     );",
 ];
 
 /// 模式库（业务模式的数据：批准、动作账本、案例状态等）的迁移。
