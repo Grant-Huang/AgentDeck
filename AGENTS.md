@@ -7,3 +7,5 @@
 - 未经用户确认的设计标为“草案”，待讨论项记入 `docs/OPEN_ISSUES.md`，不得自行猜测。
 - 不沿用旧代码（decisions/003）。
 - 用浅显的话写作和回答。缩略语或术语第一次出现时，用括号给一句话解释；统一解释放在 `docs/GLOSSARY.md`。
+- 主文档最多 6 份，只写最新版本，历史在 `decisions/` 与 git；不得新增主文档，除非用户确认（decisions/043）。
+- 每个阶段结束，按 `docs/registers/ALIGNMENT_CHECKLIST.md` 审查对齐；提交前运行 `python3 scripts/check_docs.py` 与 `python3 scripts/check_maps.py`。

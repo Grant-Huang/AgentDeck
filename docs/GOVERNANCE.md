@@ -1,5 +1,7 @@
 # 开发围栏与并行开发规则（草案）
 
+**范围**：开发围栏（七层）、风险分级、并行开发的模块划分，以及功能地图与体验地图的用法。
+
 **状态：已采用（decisions/042），细则仍可调整。**来源是 MOM-MCP 的[七层围栏遵从计划](https://github.com/Grant-Huang/MOM-MCP/blob/claude/epic-tesla-xhrmr4/docs/governance/GUARDRAIL_ADOPTION_PLAN.md)（L1–L7、风险 R0–R3、证据 T1–T3）；我按 AgentDeck 的情况改写，没有照搬。MOM-MCP 自己的登记表里，多数围栏也仍是“拟试点”，平台强制项标 `NOT_VERIFIED`（未核实）。AgentDeck 同样**不提前宣称已强制**。
 
 为什么要：以后会有多个 Agent 并行开发不同模块。没有围栏，常见的坏事是：改了别人模块的接口、自己写自己审、测试被悄悄跳过、验收用例没人登记。
@@ -23,7 +25,7 @@
 | 功能地图 feature map | 每个功能：需求从哪来、哪些用例验它、哪个测试在跑、依赖 MOM-MCP 的哪项需求 | 功能测试、需求追踪 | [maps/feature-map.toml](maps/feature-map.toml) |
 | 体验地图 experience map | 每条用户路径、每个画面及其各种状态（空、加载、出错、正常、超时）和要检查的界面规则 | 界面与体验测试 | [maps/experience-map.toml](maps/experience-map.toml) |
 
-两者互相引用：体验项指向功能项，功能用例指向体验项。说明见 [maps/README.md](maps/README.md)。M1 版本为草案，由 ROADMAP 与 M1_SCENARIOS 派生，未经你逐条确认。
+两者互相引用：体验项指向功能项，功能用例指向体验项。说明见 [maps/README.md](../README.md)。M1 版本为草案，由 ROADMAP 与 M1_SCENARIOS 派生，未经你逐条确认。
 
 ## 3. 并行开发的模块划分（建议，需你确认）
 

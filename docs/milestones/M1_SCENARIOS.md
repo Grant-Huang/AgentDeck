@@ -1,10 +1,10 @@
 # M1 场景与分析设计（草案）
 
-状态：M1 选 W-A 已确认（decisions/026）；场景矩阵与分析口径仍为草案。M1 只用一个车间：W-A（精密零件加工车间）。本文只写 M1 的内容，里程碑总览见 [ROADMAP.md](ROADMAP.md)，术语见 [GLOSSARY.md](GLOSSARY.md)。
+状态：M1 选 W-A 已确认（decisions/026）；场景矩阵与分析口径仍为草案。M1 只用一个车间：W-A（精密零件加工车间）。本文只写 M1 的内容，里程碑总览见 [ROADMAP.md](../ROADMAP.md)，术语见 [GLOSSARY.md](../registers/GLOSSARY.md)。
 
 ## 1. 为什么 M1 选 W-A
 
-依据是 MOM-MCP（工厂模拟与模拟 MES 的服务）当前的真实状态，核对的版本是 MOM-MCP 仓库提交 `5087140`。
+依据是 MOM-MCP（工厂仿真与模拟 MES 的服务）当前的真实状态，核对的版本是 MOM-MCP 仓库提交 `5087140`。
 
 | 车间 | 现状 | 出处 |
 |---|---|---|
@@ -17,7 +17,7 @@
 ### 关于 Odoo
 
 - 我在网上没有找到 Odoo 官方的 MCP，只搜到第三方的，且制造部分很浅（列出制造单、创建制造单、查 BOM、查工作中心）。来源：[deeprunnerai/odoo-mcp-server](https://github.com/deeprunnerai/odoo-mcp-server)、[sarakhanx/odoo-mcp-server（要求 Odoo 17）](https://mcpservers.org/en/servers/sarakhanx/odoo-mcp-server)、[Lema Core 商业模块（Odoo 18，收费）](https://apps.odoo.com/apps/modules/18.0/lm_mcp_server)。这些都没有确认支持工序级操作。
-- MOM-MCP 目前对 Odoo 的支持只是"按授权读取单张工单"（`docs/acceptance/ADAPTER_CAPABILITIES.md`）。让 Odoo 作为模拟来源跑起来的方案还是提案，依赖其他线的签收（`docs/ODOO_SIMULATION_SOURCE_DESIGN.md`）。
+- MOM-MCP 目前对 Odoo 的支持只是"按授权读取单张工单"（`docs/acceptance/ADAPTER_CAPABILITIES.md`）。让 Odoo 作为仿真来源跑起来的方案还是提案，依赖其他线的签收（`docs/ODOO_SIMULATION_SOURCE_DESIGN.md`）。
 - 所以 **M1 不用 Odoo**，M1 的数据来自 MOM-MCP 的 W-A。Odoo 作为"价值拉动"的第一个对象放到 M2 的评估和 M4 的接入。它自带"工作中心可用性损失记录"，正好对应停机损失分析，值得评估（同上文档，实测记录）。
 
 ## 2. M1 场景矩阵
@@ -73,18 +73,20 @@ W-A 是"作业车间"：多品种小批量，一个零件要跨好几台不同�
 
 ## 4. 拉动 MOM-MCP 的需求清单
 
-这是 M1 对 MOM-MCP 的"点单"。已整理成正式设计要求，提交为 [Grant-Huang/MOM-MCP#248](https://github.com/Grant-Huang/MOM-MCP/pull/248)（`docs/AGENTDECK_M1_REQUESTS.md`，共 R1～R10，另含预热两档颗粒度），以它为准。没交付之前，按 PRODUCT CH-P9 用登记过的 Mock 顶替，并记入清单。
+需求内容以 [Grant-Huang/MOM-MCP#248](https://github.com/Grant-Huang/MOM-MCP/pull/248) 的 R1～R10 为准，本文不复述；这里只写“它卡住 M1 的哪些内容”。MOM-MCP 一侧的交付编号（#758～#760）也以该文档为准。
 
-| # | 需要 MOM-MCP 提供 | 对应其派工单 | 卡住哪些 M1 内容 |
-|---|---|---|---|
-| 1 | 趋势读取：设备状态、在制、累计合格产出、超期未完工单数，按虚拟分钟 | #759（趋势 PR） | 所有运营分析、瓶颈、停机损失 |
-| 2 | 设备状态的统一定义和原因（v0.2） | #760 | OEE、停机损失 |
-| 3 | 部件损伤与预警事件、偶发故障、维修 | #758 的设备生命周期切片 | A1、A2、E1 |
-| 4 | 刀具、首件、尺寸漂移 | #758 的行业机制与质量切片 | A3、C1、C2 |
-| 5 | 急单、夹具、换型事件 | #758 的排程与资源切片 | B2、D1、D2、换型分析 |
-| 6 | 维修、改排产、隔离这几类干预的对照 | #758 的干预 PR | A1 与"不处理"的对比验收 |
-| 7 | 可能没有的字段：标准节拍、设备计划停机日历、库存到货时间、工单交期 | 暂无，需新提 | OEE、库龄、准时交付率 |
-| 8 | 可能没有的写动作：降低负荷、催料、调整换型顺序 | 暂无，需先确认要不要 | A1、B1、D2 |
+| 编号 | 一句话 | 卡住哪些 M1 内容 |
+|---|---|---|
+| R1 | 趋势读取 | 所有运营分析、瓶颈、停机损失 |
+| R2 | 设备状态区间与原因 | OEE、停机损失 |
+| R3 | 部件预警、偶发故障、维修 | A1、A2、E1 |
+| R4 | 刀具与质量机制 | A3、C1、C2 |
+| R5 | 排程与资源事件 | B2、D1、D2、换型分析 |
+| R6 | 干预可对照 | 验收 2（可对比） |
+| R7 | 补充字段（标准节拍、计划停机日历、工单交期；到货时间推到 M2） | OEE、准时交付率 |
+| R8 | 评估是否提供的写动作（降低负荷、催料、调整换型顺序） | A1、B1、D2 |
+| R9 | 预热分两档颗粒度 | 验收 9（连续运行）、统计类分析 |
+| R10 | 新增读取工具在只读通道下可发现 | 验收 4（批准只能由人做） |
 
 ## 5. 与已有设计的关系
 

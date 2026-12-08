@@ -1,5 +1,7 @@
 # AgentDeck 系统设计
 
+**范围**：系统怎么搭：架构、Agent 协作、审批与动作执行、数据与一致性、连接器、概念词表、图表能力卡、分析口径管理、非功能目标。不含 MOM 业务内容（见 MOM_DESK）和仿真世界（见 SIM_WORLD_FRAMEWORK）。
+
 ## 产品定位与架构
 
 AgentDeck 是个人 AI 工作桌面（AgentNexus 系列）。用户通过统一桌面提问、委派、取证和审批；后台 Agent 按确定性规则执行。制造业运营（MOM）是首个桌面模式，开发流水线是第二个模式。会话管理沟通，Task 管理工作，Business Object 管理业务事实。
@@ -178,9 +180,9 @@ General 通过结构化 action（tool_call / final）循环调用工具。研究
 - 本机 HTTP Host 仅允许 localhost、127.0.0.1、[::1] 且端口匹配；非法或不一致 authority 在 handler、静态资源和 SSE 前拒绝（403 / E_HTTP_HOST），不信任转发头。Host 校验不替代身份认证。
 - 节点使用明文 HTTP，令牌明文保存，仅适合可信局域网或私有网络；不得直接暴露互联网。文件工具限制工作目录但未防符号链接越界；ACP 默认 allow_all，不能拦截绕过权限请求的操作。提示词注入、恶意本机程序及操作系统级隔离仍是残余风险。
 
-## 审批与动作执行（草案）
+## 审批与动作执行
 
-本节细化“人批准 → Execute → Confirm”。凡标“待确认”处见 OPEN_ISSUES，未确认前不实现。
+本节细化“人批准 → Execute → Confirm”。
 
 **动作类型目录**（decisions/011）：每种动作在模式包代码中声明参数模式、前提、Execute 调用和核验预期；方案、批准、复核、核验均以它为单位。M1 登记预警维修相关动作，至少含“预防维修”和“不处理”，其余在登记 M1 验收用例时定。动作同时声明占用的对象；批准时发现对象已被另一个待执行或执行中的动作占用，批准卡展示冲突，由人决定，不自动拒绝，且人须写明依据（decisions/017）。
 
@@ -207,7 +209,7 @@ General 通过结构化 action（tool_call / final）循环调用工具。研究
 - 不做自动补偿或回滚。需要撤销时作为新方案重走审批（CH-P7）。
 - 仅人的浏览器凭证可触发 Execute；Agent 工具面只暴露只读通道（SIM_WORLD_FRAMEWORK“控制权”）。
 
-## 决策留痕与数据一致性（草案）
+## 决策留痕与数据一致性
 
 **决策记录**（CH-G3）：路由、规则判定、模板选择、推荐、主动提醒、记忆写入统一写入主库 `decision_log`：`decision_id`、`kind`、输入摘要（不含正文）、规则 / 模型 / 提示词版本、候选集、选中项、时间；人的后续反应（采纳、驳回、纠正）和业务结果以引用方式回填。`route_logs` 为 `kind=route` 的视图。
 
@@ -229,15 +231,15 @@ General 通过结构化 action（tool_call / final）循环调用工具。研究
 
 改口径等于新版本，旧结果保留旧版本号。模型只能选用已登记的分析；找不到时输出缺口报告并提出新口径建议，不现场计算。
 
-## 连接器标准（草案）
+## 连接器标准
 
-依据 PRODUCT CH-G4（decisions/033）。外部系统只经符合标准的连接器接入；World Adapter 是第一个连接器。6 条要求、World Adapter 现状和逐步补齐计划见 [CONNECTOR_STANDARD.md](CONNECTOR_STANDARD.md)。协议默认 MCP，Agent 接入走 ACP/A2A。
+依据 PRODUCT CH-G4（decisions/033）。外部系统只经符合标准的连接器接入；World Adapter 是第一个连接器。6 条要求、World Adapter 现状和逐步补齐计划见 [CONNECTOR_STANDARD.md](registers/CONNECTOR_STANDARD.md)。协议默认 MCP，Agent 接入走 ACP/A2A。
 
-## 概念词表（草案）
+## 概念词表
 
-依据 decisions/034、041。固定词表是“AI 拆出的需求”和“能力目录”之间的桥：AI 只能选词表里的概念，程序做集合比较，判定具备、部分具备、缺失。不自建大本体，名称对照 ISO 22400 与 ISA-95，与 World Adapter 的本体与映射共用一份。M1 只收 12 个概念，见 [CONCEPT_VOCAB.md](CONCEPT_VOCAB.md)，新增须用户确认。
+依据 decisions/034、041。固定词表是“AI 拆出的需求”和“能力目录”之间的桥：AI 只能选词表里的概念，程序做集合比较，判定具备、部分具备、缺失。不自建大本体，名称对照 ISO 22400 与 ISA-95，与 World Adapter 的本体与映射共用一份。M1 只收 12 个概念，见 [CONCEPT_VOCAB.md](registers/CONCEPT_VOCAB.md)，新增须用户确认。
 
-## 图表能力卡（草案）
+## 图表能力卡
 
 依据 PRODUCT CH-P10（decisions/035）。
 

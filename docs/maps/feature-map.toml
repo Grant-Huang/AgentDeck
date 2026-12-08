@@ -12,18 +12,21 @@ status = "planned"
 id = "AD-F02"
 name = "世界绑定、指纹对齐与只读观察（World Adapter）"
 source = "SIM_WORLD_FRAMEWORK 运行契约；CONNECTOR_STANDARD"
+mom_mcp = ["R10"]
 status = "planned"
 
 [[feature]]
 id = "AD-F03"
 name = "厂况：设备矩阵、世界时钟、仿真标识"
 source = "MOM_DESK 首页；decisions/014"
+mom_mcp = ["R1", "R2"]
 status = "planned"
 
 [[feature]]
 id = "AD-F04"
 name = "事件分级与案例生命周期（含搁置、忽略）"
 source = "MOM_DESK 案例生命周期；decisions/015、028"
+mom_mcp = ["R3", "R4", "R5"]
 status = "planned"
 
 [[feature]]
@@ -42,6 +45,7 @@ status = "planned"
 id = "AD-F07"
 name = "Execute、回读核验与动作账本"
 source = "decisions/011、018"
+mom_mcp = ["R3", "R5", "R8"]
 status = "planned"
 
 [[feature]]
@@ -66,12 +70,14 @@ status = "planned"
 id = "AD-F11"
 name = "运营分析（固定代码、口径版本）"
 source = "decisions/023、031；M1_SCENARIOS 第 3 节"
+mom_mcp = ["R1", "R2", "R7"]
 status = "planned"
 
 [[feature]]
 id = "AD-F12"
 name = "精益分析三项（停机损失、瓶颈、换型）"
 source = "ROADMAP M1"
+mom_mcp = ["R1", "R2", "R5"]
 status = "planned"
 
 [[feature]]
@@ -102,6 +108,7 @@ status = "planned"
 id = "AD-F17"
 name = "预热与 7 虚拟天连续运行"
 source = "decisions/027、029"
+mom_mcp = ["R9", "R6"]
 status = "planned"
 
 [[feature]]
