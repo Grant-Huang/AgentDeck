@@ -3,6 +3,7 @@
 
 pub mod analysis;
 pub mod auth;
+pub mod cases;
 pub mod chat;
 pub mod control;
 pub mod devices;
@@ -21,5 +22,6 @@ pub fn router() -> Router<Arc<AppState>> {
         .merge(chat::routes())
         .merge(world::routes())
         .merge(devices::routes())
+        .merge(cases::routes())
         .merge(analysis::routes())
 }

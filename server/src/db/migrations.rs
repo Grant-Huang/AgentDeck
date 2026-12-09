@@ -56,4 +56,32 @@ pub const CORE_MIGRATIONS: &[&str] = &[
 pub const MODE_MIGRATIONS: &[&str] = &[
     "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
      INSERT INTO meta (key, value) VALUES ('kind', 'mode');",
+    // 2：案例与判级留痕（工单 06）。案例状态归模式库，判级与建案同一事务写完（决策 032）。
+    // 幂等键 dedup_key 唯一：同一事件只建一个案例（issue #7 确认稿 c）；
+    // decision_log 每次判级记一行（CH-G3 可复盘），case_id 只在新建案例时有值。
+    "CREATE TABLE cases (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         level INTEGER NOT NULL CHECK (level BETWEEN 0 AND 3),
+         status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open')),
+         source TEXT NOT NULL,
+         event_kind TEXT NOT NULL,
+         object TEXT NOT NULL,
+         rule_id TEXT NOT NULL,
+         reason TEXT NOT NULL,
+         occurred_minute INTEGER NOT NULL,
+         created_minute INTEGER NOT NULL,
+         deadline_minute INTEGER NOT NULL,
+         dedup_key TEXT NOT NULL UNIQUE
+     );
+     CREATE INDEX idx_cases_rank ON cases(status, level, deadline_minute);
+     CREATE TABLE case_decision_log (
+         id INTEGER PRIMARY KEY AUTOINCREMENT,
+         at INTEGER NOT NULL,
+         world_minute INTEGER NOT NULL,
+         event_kind TEXT NOT NULL,
+         object TEXT NOT NULL,
+         rule_id TEXT NOT NULL,
+         level INTEGER NOT NULL CHECK (level BETWEEN 0 AND 3),
+         case_id INTEGER REFERENCES cases(id)
+     );",
 ];
