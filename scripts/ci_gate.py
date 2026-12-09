@@ -159,13 +159,22 @@ def evaluate(pr, files, reviews, events, tasks, accounts, comments=()):
 
 # ---------- 以下是读取 GitHub 数据的部分（在 Actions 里运行；单元测试不覆盖） ----------
 
+def parse_json_stream(text):
+    """把 gh --paginate 拼出来的“多个 JSON 数组首尾相连”正确解析成一个列表。
+    用 raw_decode 逐个读，不靠正则切分（旧做法遇到内容里恰好有 `] [` 就会切错）。"""
+    dec, i, items, text = json.JSONDecoder(), 0, [], text.strip()
+    while i < len(text):
+        obj, end = dec.raw_decode(text, i)
+        items.extend(obj if isinstance(obj, list) else [obj])
+        i = end
+        while i < len(text) and text[i].isspace(): i += 1
+    return items
+
+
 def gh(path, paginate=False):
     cmd = ["gh", "api", path] + (["--paginate"] if paginate else [])
     out = subprocess.check_output(cmd, text=True)
-    # --paginate 对数组会输出多段 JSON 数组拼接：统一成一个列表
-    if paginate and out.lstrip().startswith("["):
-        return [x for chunk in re.split(r"(?<=\])\s*(?=\[)", out.strip()) for x in json.loads(chunk)]
-    return json.loads(out)
+    return parse_json_stream(out) if paginate else json.loads(out)
 
 
 def load_tasks():

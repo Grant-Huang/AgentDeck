@@ -109,5 +109,19 @@ class SharedAccountGate(unittest.TestCase):
         p = pr("bot-2/7-x", "owner")
         self.assertFalse(self.run_(p, ["我觉得 " + mark(1) + " 这样可以"]))      # 夹在句子里不算
 
+
+class ParseStream(unittest.TestCase):
+    def test_concatenated_pages(self):
+        self.assertEqual(g.parse_json_stream('[{"a":1}][{"a":2}]'), [{"a": 1}, {"a": 2}])
+        self.assertEqual(g.parse_json_stream('[{"a":1}]\n[{"a":2}]\n'), [{"a": 1}, {"a": 2}])
+
+    def test_brackets_inside_strings_do_not_split(self):
+        # 旧做法用正则按 `] [` 切分，字符串里恰好有这种文字就会解析失败
+        text = '[{"patch":"x] [y"}][{"patch":"a]\\n[b"}]'
+        self.assertEqual([d["patch"] for d in g.parse_json_stream(text)], ["x] [y", "a]\n[b"])
+
+    def test_empty_page(self):
+        self.assertEqual(g.parse_json_stream("[]"), [])
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
