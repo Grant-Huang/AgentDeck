@@ -20,7 +20,7 @@ python3 scripts/check_docs.py && python3 scripts/check_maps.py && python3 script
 |---|---|
 | 做什么、不能破的原则 | PRODUCT |
 | 系统架构、审批与执行、数据与一致性、图表能力卡、分析口径流程、非功能目标 | DESIGN |
-| 案例分级与时限、生命周期、首页栏目、分析口径内容、缺口机制 | MOM_DESK |
+| 业务事件分级与时限、生命周期、首页栏目、分析口径内容、缺口机制 | MOM_DESK |
 | 运行契约、预热、可演示标准、建厂 | SIM_WORLD_FRAMEWORK |
 | 里程碑目标、原型、验收标准、依赖 | ROADMAP |
 | M1 场景、分析目录、对 MOM-MCP 的需求 | milestones/M1_SCENARIOS |
@@ -41,7 +41,7 @@ python3 scripts/check_docs.py && python3 scripts/check_maps.py && python3 script
 | D1 | 决策编号连续；被引用的决策存在 | 自动 |
 | T1 | 旧称（见 GLOSSARY）不出现；“模拟”只用于 mock，世界类型一律“仿真” | 自动 |
 | T2 | 缩略语与术语第一次出现有一句解释，且收进 GLOSSARY | 人工 |
-| T3 | 事件、案例、案例卡；桌面模式与世界类型；级别 P0–P3 与里程碑 M1–M4 不混用 | 人工 |
+| T3 | 系统事件、业务事件、业务事件卡；桌面模式与世界类型；级别 P0–P3 与里程碑 M1–M4 不混用 | 人工 |
 | N1 | 级别时限数字只在 MOM_DESK | 自动 |
 | N2 | 数量对得上：M1 验收项数、必做场景数与功能地图一致 | 自动 |
 | N3 | 其余数字（24 台、7 天、3 个月、7 种图、12 个概念）同一数字只有一个归属处 | 人工 |
@@ -63,7 +63,7 @@ python3 scripts/check_docs.py && python3 scripts/check_maps.py && python3 script
 | 结构 | docs/ 顶层 14 份文档，无上限 | 整理为 6 份主文档 + 里程碑细则、登记册、输入资料、地图 |
 | 历史叙述 | ROADMAP 里一句“原计划的 M0 前置并入 M1” | 删除；历史在 decisions/024、026 |
 | 术语 | 世界类型处多处写“模拟” | 统一为“仿真”（MOM_DESK、ROADMAP、SIM_WORLD_FRAMEWORK、M1_SCENARIOS）；输入资料保留来源原文 |
-| 状态标签 | 审批、决策留痕、连接器标准、概念词表、图表能力卡、预热、级别含义等已确认，仍标“草案” | 去掉标签；仍未确认的（案例生命周期、ROADMAP M2～M4）保留 |
+| 状态标签 | 审批、决策留痕、连接器标准、概念词表、图表能力卡、预热、级别含义等已确认，仍标“草案” | 去掉标签；仍未确认的（业务事件生命周期、ROADMAP M2～M4）保留 |
 | 重复 | ROADMAP 重述首页五个栏目；M1_SCENARIOS 复述 MOM-MCP 需求表（且写 8 项，实为 R1～R10） | 改为指针；功能地图用 `mom_mcp` 字段挂 R 编号 |
 | 悬空的“待” | 5 处“待定、待评估”未登记 | 登记为 OPEN_ISSUES D1～D6 |
 | 断链 | 输入资料里 5 处指向 MOM-MCP 文件的链接 | 改为 MOM-MCP 提交 5087140 的固定链接 |

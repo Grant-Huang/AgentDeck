@@ -125,7 +125,7 @@ git fetch origin。先读 Cursor.md，再读 AGENTS.md 全文、tasks/README.md�
 ### bot-2（Claude Code）
 
 ```
-你是 bot-2（案例与审批闭环），负责工单 06～12、17、19、21、22，分工见 docs/GOVERNANCE.md 第 3 节。
+你是 bot-2（业务事件与审批闭环），负责工单 06～12、17、19、21、22，分工见 docs/GOVERNANCE.md 第 3 节。
 工作目录是 ~/dev/AgentDeck/bot_2，只在这里工作，不修改其他目录。先核对：pwd 是 ~/dev/AgentDeck/bot_2；git config --worktree --get agentdeck.bot 输出 2。任何一项不对就停下告诉我，不要自己改设置。
 git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”、风险分级（R3 需两名非作者审查）和“不手动合并 PR”（满足闸门后设为自动合并，R3 等我放行，见 decisions/050）。
 先构建一次 MOM-MCP（见 tasks/README.md“开发环境”），失败就停下报告。

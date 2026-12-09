@@ -52,11 +52,11 @@ for f in allmd:
     for i, line in enumerate(rd(f).splitlines(), 1):
         if re.search(HIST, line): fail("T1", f"{f}:{i} 含历史叙述：{line[:50]}")
 
-# T2 术语：事项卡（应为案例卡）；“模拟”只能用于 mock（模拟 MES / 模拟数据 之类），世界类型一律“仿真”
+# T2 术语：事项卡（应为业务事件卡）；“模拟”只能用于 mock（模拟 MES / 模拟数据 之类），世界类型一律“仿真”
 for f in allmd:
     if f.startswith("docs/inputs"): continue  # 输入资料保留来源原文
     t = rd(f)
-    if "事项卡" in t: fail("T2", f"{f} 含“事项卡”，应为“案例卡”")
+    if "事项卡" in t: fail("T2", f"{f} 含“事项卡”，应为“业务事件卡”")
     for i, line in enumerate(t.splitlines(), 1):
         if re.search(r"模拟(世界|车间|工厂|来源|场景|实验|环境)", line) and "decisions/039" not in line:
             fail("T3", f"{f}:{i} “模拟”用于世界类型，应为“仿真”：{line[:50]}")
