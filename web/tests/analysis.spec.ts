@@ -37,12 +37,13 @@ test("数字卡渲染并带口径版本、时间窗、仿真三项标注", async
   await expect(page.getByTestId("achievement-caliber")).toContainText("口径 v1.0");
   await expect(page.getByTestId("achievement-window")).toContainText("时间窗 第");
   await expect(page.getByTestId("achievement-simulated")).toHaveText("仿真");
-  // 数值来自分析代码：要么是百分比（一位小数），要么分母为 0 显示“—”
-  const value = page.getByTestId("achievement-value");
+  // 数值来自分析代码：有数时是百分比（一位小数）；仿真刚起步时窗内没有已完工工单，
+  // 显示“—”（分母为 0 不算 0% 也不算 100%，决策 051）——两种都是合法画面
+  const value = page.getByTestId("achievement-value").or(page.getByTestId("analysis-empty"));
   await expect(value).toHaveText(/^-?\d+\.\d%$|^—$/);
-  // 工单明细目前是 Mock，必须明确标出
-  await expect(page.getByTestId("mock-badge")).toContainText("模拟数据");
-  await expect(page.getByTestId("mock-badge")).toContainText("R1");
+  // 工单明细目前是 Mock，必须明确标出（徽章 testid 带卡片前缀，避免和设备矩阵的重名）
+  await expect(page.getByTestId("analysis-mock-badge")).toContainText("模拟数据");
+  await expect(page.getByTestId("analysis-mock-badge")).toContainText("R1");
   // 说明里写明局限（决策 051）：在制不进分子分母
   await expect(card).toContainText("在制工单不进分子分母");
 });

@@ -60,7 +60,7 @@ export function AchievementCard() {
         <strong>产量达成率</strong>
         {isMock ? (
           // 明确标出：工单明细不是真实读数，对应的 MOM-MCP 需求编号一并写出
-          <span data-testid="mock-badge" style={{ background: "#fde68a", padding: "0 6px" }}>
+          <span data-testid="analysis-mock-badge" style={{ background: "#fde68a", padding: "0 6px" }}>
             模拟数据（Mock，待 MOM-MCP{" "}
             {[...new Set(data.mocks.map((m) => m.mom_mcp))].join("、")} 交付）
           </span>

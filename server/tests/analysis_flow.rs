@@ -52,6 +52,8 @@ impl Server {
         if let Some(c) = cookie {
             b = b.header(header::COOKIE, c);
         }
+        // 写方法必须带合法 Origin（02 的防跨站检查）；GET 带了也不影响
+        b = b.header(header::ORIGIN, ORIGIN);
         let req = b.body(Body::empty()).unwrap();
         let resp = self.app.clone().oneshot(req).await.unwrap();
         let (status, headers) = (resp.status(), resp.headers().clone());
