@@ -10,11 +10,17 @@ features = ["AD-F04"]
 cases = ["M1-AC01", "M1-AC09"]
 screens = ["AD-X01"]
 mom_mcp = ["R3"]
-mock = ""  # 用 Mock 顶替的 MOM-MCP 能力；空表示无
+mock = "R3"  # 故障事件源：MOM-MCP R3（偶发故障）未交付，按 M1_SCENARIOS 的 given 用登记过的 Mock 事件源顶替（登记号 fault_event），真实能力交付后由“把 Mock 换成真实”的工单替换
 user_decides = [
   "案例分级的规则表（MOM_DESK 只写了含义，没有机器可判的条件）：我起草只覆盖 M1 必做场景，你确认后才合并",
 ]
-scope = []   # 可改范围；01 合并、目录结构确认后补全，且必须在开工前补好
+scope = [   # 可改范围（按 01 的目录约定）；共享登记点（路由、迁移、契约、依赖、错误码）可按“只追加”改，不用列出
+  "server/src/features/cases/**",
+  "server/tests/cases*",
+  "web/src/features/cases/**",
+  "web/tests/cases*.spec.ts",
+  "docs/milestones/M1_SCENARIOS.md",   # 第 4 节追加 fault_event 的 Mock 登记（验收 M1-AC11 要求登记表与代码一致，同 04 先例）
+]
 escalate_if = [
   "分级规则表未经你确认前不得合并",
   "案例合并或去重（OPEN_ISSUES D1）：不做",
