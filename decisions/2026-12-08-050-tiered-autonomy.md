@@ -20,7 +20,7 @@
 
 ### 2. 闸门与 CI（本 PR 附带的实现）
 - `.github/workflows/ci.yml`：任务 `docs`（三项文档检查与闸门单元测试）、`rust`、`web`、`scope`（按分支名找工单后跑 `check_scope.py`）。
-- `.github/workflows/gate.yml` + `scripts/ci_gate.py`：按上表算出“能不能合”，把结果写成提交状态 `gate`。闸门从基线分支运行，只读取 PR 信息，不运行 PR 里的代码。
+- `.github/workflows/gate.yml` + `scripts/ci_gate.py`：按上表算出“能不能合”，把结果写成提交状态 `gate`。闸门用 `pull_request` 触发，脚本从基线分支检出、只读取 PR 信息；工作流文件本身是 PR 里的版本，所以由 `.github/CODEOWNERS` 保证只有你能审 `.github/` 与闸门脚本。
 - `.github/bot-accounts.json`：bot 编号与 GitHub 账号的映射、你的账号名单。映射为空时，闸门只核对“非作者”，**不核对“指定审查者”**，并在输出里明说。
 
 ### 3. 会签分自动与升级
@@ -36,13 +36,12 @@
 ## 前提（须你在 GitHub 里完成，我无法替你验证）
 1. 为 bot-1～bot-3 各建独立 GitHub 账号（或 GitHub App），令牌只给本仓库所需权限，加为协作者，并把登录名填进 `.github/bot-accounts.json`。**不分账号，“非作者批准”在 GitHub 上无法成立**（同一账号不能批准自己的 PR）。
 2. 仓库设置里开启“允许自动合并”。
-3. 给 `main` 设分支保护：必需检查勾选 `docs`、`rust`、`web`、`scope`、`gate`；要求 PR 合并；至少 1 个批准；有新提交时撤销旧批准；禁止直接推送。
+3. 给 `main` 设分支保护：必需检查勾选 `docs`、`rust`、`web`、`scope`、`gate`；要求 PR 合并；至少 1 个批准；有新提交时撤销旧批准；**要求代码所有者审查**；禁止直接推送。
 4. 建标签：`human-approved`、`needs-user`、`needs-review:bot-1`～`needs-review:bot-3`、`risk:R0`～`risk:R3`。
 5. 在你完成 1～3 之前，闸门和 CI 只能提示，不能强制；此时合并仍由你手动点。
 
 ## 局限（如实）
-- 工作流与闸门没有在真实的 GitHub Actions 上跑过：本地只验证了 YAML 语法、闸门的单元测试和文档检查。第一次启用请用一个测试 PR 演练。
-- `pull_request_target` 的检查不一定挂在 PR 的最新提交上，所以闸门直接给 PR 头提交写状态 `gate`；这一做法的实际表现需要演练确认。
-- `pull_request_review` 触发时 GitHub 用的是 PR 里的工作流版本，不能完全防篡改；缓解办法是改 `.github/` 一律按 R3，必须有你的标签。如果你要更强的保证，可以加 CODEOWNERS 并要求你审 `.github/`。
+- 闸门最初用 `pull_request_target` 触发，实测每次都启动即失败（原因 GitHub 没给出，Actions 日志接口也读不到），改用 `pull_request` 后实测正常：草稿、批准不足、R3 缺人工标签都被正确拦下，并写出提交状态 `gate`。
+- 工作流文件在 `pull_request` 触发下用的是 PR 里的版本，不能靠闸门自身防篡改。防线是 `.github/CODEOWNERS`（`.github/`、闸门脚本、决策与治理文档只由你审）加分支保护里的“必需代码所有者审查”（前提 3 要加上这一项）。没设这项之前，这条防线不成立。
 - 浏览器冒烟测试（`make smoke`）没放进 CI，等确认云端 runner 能跑浏览器后再加。
 - 各 bot 能否持续醒着循环取决于工具：Claude Code 可用 `/loop` 或定时任务；Cursor 是否能定时轮询未验证。
