@@ -42,6 +42,12 @@ pub enum ErrorCode {
     WorldUnavailable,
     /// 启动时场景指纹与期望值不一致，已停在发布只读绑定之前（工单 03，不经 HTTP）
     WorldFingerprint,
+    /// 调用的分析没有登记进分析目录（工单 13）
+    AnalysisNotRegistered,
+    /// 请求的图类型不在图表能力卡白名单里（工单 13）
+    ChartNotRegistered,
+    /// 统计与来源账对账不一致，拒绝出数（工单 13）
+    AnalysisReconcile,
     /// 后台控制命令没有口令或口令错误，已拒绝并留痕（工单 05，只经本机管理套接字，不经 HTTP）
     ControlDenied,
     /// 后台控制命令需要先确认：回包带确认令牌与待批准卡（工单 05，不经 HTTP）
@@ -50,7 +56,7 @@ pub enum ErrorCode {
 
 impl ErrorCode {
     /// 全部错误码，登记表的“唯一对照物”。
-    pub const ALL: [ErrorCode; 17] = [
+    pub const ALL: [ErrorCode; 20] = [
         ErrorCode::RouteNoAgent,
         ErrorCode::HttpHost,
         ErrorCode::BadRequest,
@@ -66,6 +72,9 @@ impl ErrorCode {
         ErrorCode::ModelUpstream,
         ErrorCode::WorldUnavailable,
         ErrorCode::WorldFingerprint,
+        ErrorCode::AnalysisNotRegistered,
+        ErrorCode::ChartNotRegistered,
+        ErrorCode::AnalysisReconcile,
         ErrorCode::ControlDenied,
         ErrorCode::ControlConfirm,
     ];
@@ -88,6 +97,9 @@ impl ErrorCode {
             ErrorCode::ModelUpstream => "E_MODEL_UPSTREAM",
             ErrorCode::WorldUnavailable => "E_WORLD_UNAVAILABLE",
             ErrorCode::WorldFingerprint => "E_WORLD_FINGERPRINT",
+            ErrorCode::AnalysisNotRegistered => "E_ANALYSIS_NOT_REGISTERED",
+            ErrorCode::ChartNotRegistered => "E_CHART_NOT_REGISTERED",
+            ErrorCode::AnalysisReconcile => "E_ANALYSIS_RECONCILE",
             ErrorCode::ControlDenied => "E_CONTROL_DENIED",
             ErrorCode::ControlConfirm => "E_CONTROL_CONFIRM",
         }
@@ -111,6 +123,9 @@ impl ErrorCode {
             ErrorCode::ModelUpstream => Some(502),
             ErrorCode::WorldUnavailable => Some(503),
             ErrorCode::WorldFingerprint => None,
+            ErrorCode::AnalysisNotRegistered => Some(404),
+            ErrorCode::ChartNotRegistered => Some(404),
+            ErrorCode::AnalysisReconcile => Some(409),
             ErrorCode::ControlDenied => None,
             ErrorCode::ControlConfirm => None,
         }
