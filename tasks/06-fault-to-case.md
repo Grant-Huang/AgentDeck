@@ -20,6 +20,8 @@ scope = [   # 可改范围（按 01 的目录约定）；共享登记点（路�
   "web/src/features/cases/**",
   "web/tests/cases*.spec.ts",
   "docs/milestones/M1_SCENARIOS.md",   # 第 4 节追加 fault_event 的 Mock 登记（验收 M1-AC11 要求登记表与代码一致，同 04 先例）
+  "server/src/features/devices/mock.rs",   # 只改它的登记测试：登记表自 06 起由多特性共享，04 的“全表一致”断言在 06 加行后必然失败，改为“本特性 Mock 是登记表子集”
+  "server/src/main.rs",   # 只在世界接入分支里追加一行案例引擎启动调用（装配点，同 controller 的做法）
 ]
 escalate_if = [
   "分级规则表未经你确认前不得合并",
