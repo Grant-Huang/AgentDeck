@@ -123,7 +123,7 @@ impl WorldState {
 
     /// 经只读通道读一次 `get_run`，返回 (世界分钟, 场景标识, 场景版本)。
     /// 任何问题都转成说明文字（不含运行编号等内部信息）。
-    async fn read_clock(&self) -> Result<(u64, String, u64), String> {
+    pub async fn read_clock(&self) -> Result<(u64, String, u64), String> {
         let mut guard = self.reader.lock().await;
         let Some(r) = guard.as_mut() else {
             return Err("尚未接入仿真世界（未配置 MOM-MCP）".to_string());

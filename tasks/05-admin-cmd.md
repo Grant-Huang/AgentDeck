@@ -17,6 +17,7 @@ scope = [   # 可改范围（按 01 的目录约定）；共享登记点（路�
   "server/src/features/control/**",
   "server/src/bin/**",                  # 后台命令行程序 agentdeck-ctl（不进桌面、不走 HTTP）
   "server/tests/control*",
+  "server/tests/world_fake_mom.py",     # 03 的测试替身：补上受信通道的 advance_to（含“只接受下一分钟”）和共享状态目录
   "web/tests/control*.spec.ts",
   "server/src/features/world/**",       # 03 的世界状态：需要能换绑运行、调速比例随命令变化（受信通道留给控制器持有）
   "server/src/main.rs",                 # 启动时接入控制器与本机管理套接字
