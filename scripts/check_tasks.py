@@ -93,8 +93,19 @@ if ONLINE:
 # 所以判断“未完成”要用 done 集合本身，而不是文件里的 status（否则 --online 会把 issue 已关的工单永远算进前沿）
 front = [i for i, t in tasks.items() if i not in done and set(t["blocked_by"]) <= done]
 def segs(p): return [s for s in p.split("/") if s != "**"]
+def seg_overlap(a, b):
+    """一段路径是否可能重叠：字面段须相等；含通配符的段只比较 * 前的字面前缀——
+    前缀互不为前缀关系就不可能匹配同一批文件（如 analysis* 与 chat*.rs 不相交，
+    而 auth* 与 auth_flow.rs 相交）。"""
+    if "*" not in a and "*" not in b:
+        return a == b
+    if "*" in a and "*" in b:
+        fa, fb = a.split("*", 1)[0], b.split("*", 1)[0]
+        return fa.startswith(fb) or fb.startswith(fa)
+    g, lit = (a, b) if "*" in a else (b, a)
+    return lit.startswith(g.split("*", 1)[0])
 def overlap(a, b):
-    return all(x == y or "*" in x or "*" in y for x, y in zip(segs(a), segs(b)))
+    return all(seg_overlap(x, y) for x, y in zip(segs(a), segs(b)))
 for i in front:
     if not tasks[i]["scope"]: warn(f"{i} 已可开工但还没有可改范围：领单 bot 须在自己 PR 的第一次提交里填好（只改自己工单的 scope）")
     for pth in tasks[i]["scope"]:
