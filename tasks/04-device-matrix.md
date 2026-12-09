@@ -13,7 +13,14 @@ mom_mcp = ["R2"]
 mock = "设备状态在 MOM-MCP 的 #760 交付前用登记过的 Mock 顶替；设备清单读真实"  # 用 Mock 顶替的 MOM-MCP 能力；空表示无
 user_decides = [
 ]
-scope = []   # 可改范围；01 合并、目录结构确认后补全，且必须在开工前补好
+scope = [   # 可改范围（按 01 的目录约定）；共享登记点（路由、迁移、契约、依赖、错误码）可按“只追加”改，不用列出
+  "server/src/features/devices/**",
+  "server/tests/devices*",
+  "web/src/features/devices/**",
+  "web/tests/devices*.spec.ts",
+  "docs/milestones/M1_SCENARIOS.md",   # 第 4 节追加“Mock 登记”表（验收 M1-AC11 要求登记表与代码一致）
+  "server/src/features/world/mod.rs",   # 只把 read_clock 改为 pub，让设备矩阵复用 03 的“来源是否可用”判断
+]
 escalate_if = [
   "设备清单也读不到真实数据时：记录并请你协调",
 ]
