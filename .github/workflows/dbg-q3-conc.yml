@@ -1,0 +1,14 @@
+name: q3-conc
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok

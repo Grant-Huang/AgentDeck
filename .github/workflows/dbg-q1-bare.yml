@@ -1,0 +1,10 @@
+name: q1-bare
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
+
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
