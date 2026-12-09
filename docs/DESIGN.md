@@ -73,7 +73,7 @@ MOM 通过 World Adapter 执行 Observe → Propose → 人批准 → Execute �
 
 ### 模型调用
 
-判断、路由、工具调用和审查使用结构化 JSON：提取 JSON → 格式校验 → 业务校验 → 带错误反馈重试（默认 2 次）→ 明确失败。支持 json_schema、json_object、prompt_only；使用扁平必填字段及封闭枚举。判断与回答可分别配置模型。后端支持槽位调度、上下文预算裁剪、限速退避、熔断和截断重试。LLM 使用云端服务（decisions/007）。
+判断、路由、工具调用和审查使用结构化 JSON：提取 JSON → 格式校验 → 业务校验 → 带错误反馈重试（默认 2 次）→ 明确失败。支持 json_schema、json_object、prompt_only；使用扁平必填字段及封闭枚举。判断与回答可分别配置模型。后端支持槽位调度、上下文预算裁剪、限速退避、熔断和截断重试。LLM 使用云端服务（decisions/007）；M1 开发与测试可用用户本机的本地模型（OpenAI 兼容接口，decisions/053）。
 
 ## 任务执行与协作契约
 
