@@ -56,20 +56,22 @@ struct Reader {
 }
 
 /// 共享状态里的世界部分。`disabled()` 表示没有接入仿真世界。
+/// 只读连接与调速比例都可以在运行中被后台控制命令更换（重置会换新的运行）。
 pub struct WorldState {
-    reader: Option<Mutex<Reader>>,
-    alignment: Alignment,
+    /// 当前绑定的只读连接；None 表示未接入
+    reader: Mutex<Option<Reader>>,
+    alignment: std::sync::Mutex<Alignment>,
     /// 调速比例（每秒推进的虚拟分钟数）；None 表示未知
-    sim_speed: Option<f64>,
+    sim_speed: std::sync::Mutex<Option<f64>>,
 }
 
 impl WorldState {
     /// 没有接入仿真世界（没配置 MOM-MCP）。
     pub fn disabled() -> WorldState {
         WorldState {
-            reader: None,
-            alignment: Alignment::NotChecked,
-            sim_speed: None,
+            reader: Mutex::new(None),
+            alignment: std::sync::Mutex::new(Alignment::NotChecked),
+            sim_speed: std::sync::Mutex::new(None),
         }
     }
 
@@ -81,29 +83,51 @@ impl WorldState {
         sim_speed: Option<f64>,
     ) -> WorldState {
         WorldState {
-            reader: Some(Mutex::new(Reader { client, run_id })),
-            alignment,
-            sim_speed,
+            reader: Mutex::new(Some(Reader { client, run_id })),
+            alignment: std::sync::Mutex::new(alignment),
+            sim_speed: std::sync::Mutex::new(sim_speed),
         }
+    }
+
+    /// 当前调速比例（取不到为 None，页面显示“未知”）。
+    pub fn speed(&self) -> Option<f64> {
+        *self.sim_speed.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// 后台控制命令改了调速比例后调用，让首页显示实际用于调度的值。
+    pub fn set_speed(&self, speed: Option<f64>) {
+        *self.sim_speed.lock().unwrap_or_else(|e| e.into_inner()) = speed;
+    }
+
+    /// 当前指纹核对结果。
+    pub fn alignment(&self) -> Alignment {
+        *self.alignment.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// 重置后换绑到新运行：旧的只读连接随之丢弃（子进程被回收）。
+    pub async fn rebind(&self, client: McpClient, run_id: String, alignment: Alignment) {
+        *self.reader.lock().await = Some(Reader { client, run_id });
+        *self.alignment.lock().unwrap_or_else(|e| e.into_inner()) = alignment;
     }
 
     /// 测试专用：经只读通道直接调用任意工具，用来证明“别的运行读不到、写工具不可见”。
     /// 通道本身只读（由 MOM-MCP 保证），这里不对页面开放。
     #[doc(hidden)]
     pub async fn raw_call_for_tests(&self, name: &str, args: Value) -> Result<Value, String> {
-        let Some(reader) = &self.reader else {
+        let mut guard = self.reader.lock().await;
+        let Some(r) = guard.as_mut() else {
             return Err("尚未接入仿真世界".to_string());
         };
-        reader.lock().await.client.call_tool(name, args).await
+        r.client.call_tool(name, args).await
     }
 
     /// 经只读通道读一次 `get_run`，返回 (世界分钟, 场景标识, 场景版本)。
     /// 任何问题都转成说明文字（不含运行编号等内部信息）。
     pub async fn read_clock(&self) -> Result<(u64, String, u64), String> {
-        let Some(reader) = &self.reader else {
+        let mut guard = self.reader.lock().await;
+        let Some(r) = guard.as_mut() else {
             return Err("尚未接入仿真世界（未配置 MOM-MCP）".to_string());
         };
-        let mut r = reader.lock().await;
         let run_id = r.run_id.clone();
         let v = r
             .client
@@ -157,8 +181,8 @@ async fn clock(State(state): State<Arc<AppState>>) -> Result<Json<Value>, ApiErr
                     "scenario_version": version,
                     "clock": {"minute": minute, "day": day, "hour": hour, "minute_of_hour": min},
                     // 调速比例取不到就是 null，由页面显示“未知”
-                    "speed_ratio": state.world.sim_speed,
-                    "alignment": state.world.alignment.as_str(),
+                    "speed_ratio": state.world.speed(),
+                    "alignment": state.world.alignment().as_str(),
                 }
             })))
         }

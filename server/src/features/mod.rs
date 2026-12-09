@@ -3,6 +3,7 @@
 
 pub mod auth;
 pub mod chat;
+pub mod control;
 pub mod devices;
 pub mod health;
 pub mod world;
