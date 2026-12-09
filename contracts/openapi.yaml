@@ -178,6 +178,59 @@ paths:
                 $ref: "#/components/schemas/DevicesResponse"
         default:
           $ref: "#/components/responses/Error"
+  /api/analysis/catalog:
+    get:
+      summary: 分析目录：已登记的分析（编号、口径版本、所需概念；只读，须登录）
+      operationId: getAnalysisCatalog
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisCatalogResponse"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/analysis/chart-cards:
+    get:
+      summary: 图表能力卡：已登记的图类型白名单（只读，须登录）
+      operationId: getChartCards
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChartCardsResponse"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/analysis/production-achievement:
+    get:
+      summary: 产量达成率数字卡数据（口径 v1.0，决策 051；只读，须登录；工单明细目前是 Mock，见 source）
+      operationId: getProductionAchievement
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AchievementResponse"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/analysis/{id}:
+    get:
+      summary: 按编号调用已登记的分析；未登记返回 E_ANALYSIS_NOT_REGISTERED
+      operationId: getAnalysisById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: 成功（该分析自己的回包形状）
+        default:
+          $ref: "#/components/responses/Error"
 components:
   requestBodies:
     Passphrase:
@@ -448,3 +501,126 @@ components:
                       properties:
                         id: { type: string }
                         state: { type: string }
+    AnalysisCatalogResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [analyses]
+          properties:
+            analyses:
+              type: array
+              description: 已登记的分析（decisions/031：登记之后才能被调用）
+              items:
+                type: object
+                required: [id, name, caliber_version, concepts, decision]
+                properties:
+                  id: { type: string }
+                  name: { type: string }
+                  caliber_version:
+                    type: string
+                    description: 口径版本；改口径等于新版本，旧结果保留旧版本号
+                  concepts:
+                    type: array
+                    description: 所需概念（概念词表 C01～C12）
+                    items: { type: string }
+                  decision:
+                    type: string
+                    description: 口径的确认依据（decisions/ 文件）
+    ChartCardsResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [cards]
+          properties:
+            cards:
+              type: array
+              description: 已登记的图表能力卡（decisions/035：登记即白名单；模型只能指定图类型与数据引用）
+              items:
+                type: object
+                required: [type_id, version, name, bound_analyses, required_annotations]
+                properties:
+                  type_id: { type: string }
+                  version: { type: string }
+                  name: { type: string }
+                  bound_analyses:
+                    type: array
+                    items: { type: string }
+                  required_annotations:
+                    type: array
+                    description: 必带标注（口径版本号、数据时间窗、“仿真”标识）
+                    items: { type: string }
+    AchievementResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [analysis_id, caliber_version, simulated, window, value, display, source, mocks]
+          properties:
+            analysis_id: { type: string }
+            caliber_version:
+              type: string
+              description: 口径版本（卡上必带标注之一）
+            simulated:
+              type: boolean
+              description: “仿真”标识（数字来自仿真世界）
+            window:
+              type: object
+              required: [from_minute, to_minute, from_label, to_label]
+              description: 数据时间窗（仿真当天 0 点 → 当前仿真时刻；卡上必带标注之一）
+              properties:
+                from_minute: { type: integer }
+                to_minute: { type: integer }
+                from_label: { type: string }
+                to_label: { type: string }
+            value:
+              description: 汇总数值；分母为 0（窗内无已完工工单）时为 null，界面显示“—”
+              oneOf:
+                - type: "null"
+                - type: object
+                  required: [orders, planned, good, ratio_percent]
+                  properties:
+                    orders: { type: integer }
+                    planned: { type: integer, description: 计划产出合计（分母） }
+                    good: { type: integer, description: 合格产出合计（分子） }
+                    ratio_percent: { type: number, description: 达成率，一位小数；超 100 不封顶 }
+            display:
+              type: string
+              description: 界面直接显示的文本（如 “96.7%” 或 “—”）
+            notes:
+              type: array
+              items: { type: string }
+            source:
+              type: object
+              required: [work_orders, clock]
+              description: 数据来源；mock 表示工单明细目前是模拟数据，页面必须明确标出
+              properties:
+                work_orders:
+                  type: string
+                  enum: [mock, real]
+                clock:
+                  type: string
+                  enum: [readonly_channel]
+            mocks:
+              type: array
+              description: 仍在使用的 Mock 及其对应的 MOM-MCP 需求编号
+              items:
+                type: object
+                required: [id, what, mom_mcp]
+                properties:
+                  id: { type: string }
+                  what: { type: string }
+                  mom_mcp: { type: string }
