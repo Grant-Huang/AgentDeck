@@ -182,6 +182,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 设备矩阵：24 台设备按机型分组及状态（只读，须登录；目前清单与状态都是 Mock，见 source） */
+        get: operations["getDevices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -290,6 +307,38 @@ export interface components {
             status: "success";
             data: {
                 capabilities: components["schemas"]["WorldCapability"][];
+            };
+        };
+        DevicesResponse: {
+            /** @enum {string} */
+            status: "success";
+            data: {
+                /** @description 数据来源；mock 表示目前是模拟数据，页面必须明确标出 */
+                source: {
+                    /** @enum {string} */
+                    roster: "mock" | "real";
+                    /** @enum {string} */
+                    states: "mock" | "real";
+                };
+                /** @description 仍在使用的 Mock 及其对应的 MOM-MCP 需求编号（登记表见 M1_SCENARIOS 第 4 节） */
+                mocks: {
+                    id: string;
+                    what: string;
+                    mom_mcp: string;
+                }[];
+                /** @description 8 种设备状态的图例，顺序固定 */
+                states: {
+                    id: string;
+                    label: string;
+                }[];
+                groups: {
+                    kind: string;
+                    label: string;
+                    devices: {
+                        id: string;
+                        state: string;
+                    }[];
+                }[];
             };
         };
     };
@@ -562,6 +611,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorldCapabilitiesResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevicesResponse"];
                 };
             };
             default: components["responses"]["Error"];
