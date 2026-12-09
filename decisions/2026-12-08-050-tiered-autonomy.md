@@ -52,3 +52,9 @@
 - **共用账号模式下，闸门只是防“bot 忘了”的护栏，不是安全边界**：所有 bot 与你是同一个 GitHub 账号，闸门无法核实 `[review]` 行是不是真由那个审查 bot 写的，也无法区分 `human-approved` 标签是你还是 bot 加的；工作流文件和闸门脚本理论上也都能被 bot 改。约束只来自提示词（bot 不得自己加 `human-approved`、不得自审、不得改 `.github/`），以及你对 R3 的手动合并。要强制，只能换成独立账号模式。
 - 浏览器冒烟测试（`make smoke`）没放进 CI，等确认云端 runner 能跑浏览器后再加。
 - 各 bot 能否持续醒着循环取决于工具：Claude Code 可用 `/loop` 或定时任务；Cursor 是否能定时轮询未验证。
+
+## 验证记录（2026-12-09，共用账号模式，真实 GitHub）
+- 闸门 `gate`（提交状态）在 PR 上正确写出：草稿、有效审查不足、R3 缺 `human-approved` 都被拦下；审查结论取自 `[review]` 评论，针对最新提交，新提交后旧审查失效，发 `[review]` 评论会自动重算。
+- 分支保护：`main` 的必需检查为 `docs`、`rust`、`web`、`scope`、`gate`（`enforcement_level=everyone`），批准数不要求；设置保存前读到的是空列表，保存后 PR 的合并状态由 `unstable` 变为 `blocked`。
+- 低风险端到端（PR #53，R1）：启用自动合并后仍等待；发 `[review]` 评论、`gate` 变成功后自动合并，分支被自动删除。
+- 尚未端到端验证的：R3 在加 `human-approved` 标签后自动合并；bot 在你本机按启动脚本真实运行。
