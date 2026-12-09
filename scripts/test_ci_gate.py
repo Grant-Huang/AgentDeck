@@ -5,7 +5,7 @@ import importlib.util, os, sys, unittest
 spec = importlib.util.spec_from_file_location("ci_gate", os.path.join(os.path.dirname(__file__), "ci_gate.py"))
 g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
 
-SHA = "abc123"
+SHA = "abc1234def5678abc1234def5678abc1234def56"  # 40 位，和真实提交号同样长
 ACCOUNTS = {"bots": {"bot-1": "u1", "bot-2": "u2", "bot-3": "u3"}, "humans": ["owner"]}
 NO_MAP = {"bots": {}, "humans": ["owner"]}
 TASKS = {7: "R2", 9: "R3", 5: "R1"}
@@ -65,6 +65,49 @@ class Gate(unittest.TestCase):
     def test_no_account_map_still_requires_non_author(self):
         self.assertTrue(self.run_(pr(), reviews=[rev("anyone")], accounts=NO_MAP))
         self.assertFalse(self.run_(pr(), reviews=[rev("u2")], accounts=NO_MAP))
+
+
+SHARED = {"mode": "shared", "bots": {}, "humans": ["owner"]}
+HUMAN_LABEL_EV = [{"event": "labeled", "label": g.HUMAN_LABEL, "actor": "owner"}]
+
+def mark(n, verdict="approve", sha=SHA):
+    return f"[review] bot={n} verdict={verdict} sha={sha[:7]}"
+
+class SharedAccountGate(unittest.TestCase):
+    """共用账号模式：所有 bot 同一个 GitHub 账号，审查结论取自 PR 评论里的 [review] 行。"""
+    def run_(self, p, comments=(), files=("server/src/features/case/x.rs",), events=()):
+        # PR 作者与审查者是同一个账号 owner，真实 GitHub 批准不参与判断
+        return g.evaluate(p, list(files), [], list(events), TASKS, SHARED, list(comments))[0]
+
+    def test_marker_approval_from_designated_reviewer(self):
+        p = pr("bot-2/7-x", "owner")
+        self.assertTrue(self.run_(p, [mark(1)]))               # bot-2 的 R2：bot-1 审
+        self.assertFalse(self.run_(p, [mark(3)]))              # bot-3 不是指定审查者
+        self.assertFalse(self.run_(p, []))
+
+    def test_author_marker_ignored(self):
+        self.assertFalse(self.run_(pr("bot-2/7-x", "owner"), [mark(2)]))   # 作者自己审自己不算
+
+    def test_stale_or_changed_marker(self):
+        p = pr("bot-2/7-x", "owner")
+        self.assertFalse(self.run_(p, [mark(1, sha="deadbee0000")]))        # 针对旧提交
+        self.assertFalse(self.run_(p, [mark(1), mark(1, "changes")]))       # 后来改成要求修改
+        self.assertTrue(self.run_(p, [mark(1, "changes"), mark(1)]))        # 后来又批准
+
+    def test_r3_needs_two_markers_and_label(self):
+        p = pr("bot-2/9-x", "owner")
+        self.assertFalse(self.run_(p, [mark(1), mark(3)]))                  # 缺人工标签
+        self.assertTrue(self.run_(p, [mark(1), mark(3)], events=HUMAN_LABEL_EV))
+        self.assertFalse(self.run_(p, [mark(1)], events=HUMAN_LABEL_EV))    # 只有一名审查者
+
+    def test_non_bot_branch_counts_only(self):
+        p = pr("claude/foo", "owner", labels=["risk:R1"])
+        self.assertTrue(self.run_(p, [mark(2)], files=["docs/maps/x.toml"]))
+        self.assertFalse(self.run_(p, [], files=["docs/maps/x.toml"]))
+
+    def test_marker_must_be_own_line(self):
+        p = pr("bot-2/7-x", "owner")
+        self.assertFalse(self.run_(p, ["我觉得 " + mark(1) + " 这样可以"]))      # 夹在句子里不算
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

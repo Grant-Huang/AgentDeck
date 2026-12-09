@@ -1,5 +1,8 @@
 {
-  "_说明": "bots：bot 编号 → GitHub 登录名。为空时闸门只核对“非作者批准”，不核对“指定审查者”。humans：只有这些人加的 human-approved 标签才算数。填写前请先为每个 bot 建独立 GitHub 账号（decisions/050）。",
+  "_说明": "mode：shared＝所有 bot 与你共用一个 GitHub 账号，审查结论取自 PR 评论里的 [review] 行；separate＝每个 bot 有独立账号，改认真实批准并核对 bots 映射。humans：独立账号模式下，只有这些人加的 human-approved 标签才算数。详见 decisions/050。",
+  "mode": "shared",
   "bots": {},
-  "humans": ["Grant-Huang"]
+  "humans": [
+    "Grant-Huang"
+  ]
 }

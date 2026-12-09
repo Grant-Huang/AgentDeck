@@ -3,9 +3,8 @@
 #
 # 为什么用 pull_request 而不是 pull_request_target：pull_request_target 版本在本仓库里每次都
 # “启动即失败”（startup_failure，实测，原因 GitHub 没给出），改成 pull_request 后实测正常，并能写出提交状态 gate。
-# 脚本仍从基线分支检出（见下面的 ref），所以 PR 作者改不了 ci_gate.py；
-# 但工作流文件本身用的是 PR 里的版本，PR 作者理论上能改它。防线是 CODEOWNERS：
-# .github/ 与闸门脚本只能由你审，配合分支保护“必需代码所有者审查”，bot 的 PR 改不动它们。
+# 脚本仍从基线分支检出（见下面的 ref）。工作流文件本身用的是 PR 里的版本，
+# 共用账号模式下这一点没有技术防线，见 decisions/050“局限”。
 name: gate
 
 on:
