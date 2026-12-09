@@ -89,7 +89,9 @@ done = {i for i, t in tasks.items() if t["status"] == "done"}
 if ONLINE:
     gone = closed_issues([t["issue"] for t in tasks.values()])
     done |= {i for i, t in tasks.items() if t["issue"] in gone}
-front = [i for i, t in tasks.items() if t["status"] != "done" and set(t["blocked_by"]) <= done]
+# 已完成的工单不再进前沿：文件 status 按决策 048 冻结（只有 01 写过 done），之后完成与否只看 issue 是否关闭，
+# 所以判断“未完成”要用 done 集合本身，而不是文件里的 status（否则 --online 会把 issue 已关的工单永远算进前沿）
+front = [i for i, t in tasks.items() if i not in done and set(t["blocked_by"]) <= done]
 def segs(p): return [s for s in p.split("/") if s != "**"]
 def overlap(a, b):
     return all(x == y or "*" in x or "*" in y for x, y in zip(segs(a), segs(b)))
