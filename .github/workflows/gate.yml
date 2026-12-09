@@ -1,14 +1,14 @@
 # 合并闸门（草案，决策 050）：按风险等级核对“能不能合并”，结果写成提交状态 gate。
 # 分支保护的“必需检查”里要勾选：docs、rust、web、scope、gate。
 #
-# 为什么用 pull_request_target：它运行的是基线分支（main）上的工作流和脚本，
-# PR 作者改不了闸门自己；本工作流只通过 API 读取 PR 信息，不检出、不运行 PR 里的任何代码。
-# 已知局限：pull_request_review 触发时，GitHub 用的是 PR 里的工作流文件版本。
-# 但改 .github/ 的 PR 会被闸门判为 R3，必须有你的人工放行标签，所以不能悄悄绕过。
+# 为什么用 pull_request 而不是 pull_request_target：pull_request_target 版本在本仓库里每次都
+# “启动即失败”（startup_failure，实测，原因 GitHub 没给出），改成 pull_request 后实测正常，并能写出提交状态 gate。
+# 脚本仍从基线分支检出（见下面的 ref）。工作流文件本身用的是 PR 里的版本，
+# 共用账号模式下这一点没有技术防线，见 decisions/050“局限”。
 name: gate
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
   pull_request_review:
     types: [submitted, dismissed, edited]

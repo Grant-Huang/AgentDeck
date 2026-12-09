@@ -81,7 +81,28 @@ def human_label_ok(events, humans):
     return bool(last and last["event"] == "labeled" and last["actor"] in humans)
 
 
-def evaluate(pr, files, reviews, events, tasks, accounts):
+def bot_from_branch(branch):
+    """共用账号模式下，PR 作者只能从分支名看出：bot-2/7-xxx 的作者是 bot-2；其他分支返回 None。"""
+    m = re.match(r"^(bot-\d)/", branch)
+    return m.group(1) if m else None
+
+
+REVIEW_MARK = re.compile(r"^\[review\] bot=(\d) verdict=(approve|changes) sha=([0-9a-f]{7,40})\s*$", re.M)
+
+
+def marker_approvals(comments, head_sha, author_bot_id):
+    """共用账号模式：审查者在 PR 里发一行 `[review] bot=N verdict=approve sha=<提交号>` 表示审查结论。
+    每个 bot 只看最新一条；必须针对当前最新提交（sha 是它的前缀，至少 7 位）；作者自己的不算。
+    注意：所有 bot 用同一个 GitHub 账号，发评论的人无法核实，这是约定，不是强制。"""
+    latest = {}
+    for body in comments:
+        for m in REVIEW_MARK.finditer(body):
+            latest[f"bot-{m.group(1)}"] = (m.group(2), m.group(3))
+    return sorted(b for b, (verdict, sha) in latest.items()
+                  if verdict == "approve" and head_sha.startswith(sha) and b != author_bot_id)
+
+
+def evaluate(pr, files, reviews, events, tasks, accounts, comments=()):
     """返回 (是否通过, 说明行列表)。pr: {draft, author, branch, head_sha, labels}。"""
     notes, ok = [], True
     t, l = ticket_risk(pr["branch"], tasks), label_risk(pr["labels"])
@@ -95,26 +116,42 @@ def evaluate(pr, files, reviews, events, tasks, accounts):
     if pr["draft"]:
         ok = False; notes.append("未满足：PR 还是草稿，转 ready 后才能合并")
 
-    approvals = valid_approvals(reviews, pr["head_sha"], pr["author"])
     need = 2 if risk == "R3" else 1
-    notes.append(f"有效批准（非作者、针对最新提交）：{approvals or '无'}，需要 ≥{need}")
-    if len(approvals) < need:
-        ok = False; notes.append(f"未满足：有效批准不足 {need} 名")
-
-    # 指定审查者：只有配置了 bot 账号映射才检查；否则只数“非作者”，并明说没做这项检查
-    bot = author_bot(pr["author"], accounts)
-    if risk in ("R2", "R3") and accounts.get("bots") and bot:
-        allowed = (R3_REVIEWERS if risk == "R3" else R2_REVIEWERS)[bot]
-        got = {author_bot(u, accounts) for u in approvals}
-        missing = [a for a in allowed if a not in got] if risk == "R3" else ([] if got & set(allowed) else allowed)
-        if missing:
-            ok = False; notes.append(f"未满足：{risk} 需要来自 {allowed} 的批准，还缺 {missing}")
-    elif risk in ("R2", "R3"):
-        notes.append("注意：.github/bot-accounts.json 未配置 bot 账号映射，没有核对“指定审查者”，只核对了“非作者”")
+    shared = accounts.get("mode") == "shared"
+    if shared:
+        # 共用账号模式：批准来自 PR 评论里的审查结论行（见 marker_approvals），审查者用 bot 编号表示
+        ab = bot_from_branch(pr["branch"])
+        approver_ids = marker_approvals(comments, pr["head_sha"], ab)
+        notes.append("共用账号模式：审查结论取自 PR 评论里的 [review] 行；所有 bot 同一个账号，无法核实是谁发的，靠约定，不是强制")
+        notes.append(f"有效审查（非作者、针对最新提交）：{approver_ids or '无'}，需要 ≥{need}")
+        if len(approver_ids) < need:
+            ok = False; notes.append(f"未满足：有效审查不足 {need} 名")
+        if risk in ("R2", "R3") and ab:
+            allowed = (R3_REVIEWERS if risk == "R3" else R2_REVIEWERS)[ab]
+            missing = [a for a in allowed if a not in approver_ids] if risk == "R3" else ([] if set(approver_ids) & set(allowed) else allowed)
+            if missing:
+                ok = False; notes.append(f"未满足：{risk} 需要来自 {allowed} 的审查，还缺 {missing}")
+        elif risk in ("R2", "R3"):
+            notes.append("注意：不是 bot-N/ 开头的分支，没有核对“指定审查者”，只核对了数量")
+    else:
+        approvals = valid_approvals(reviews, pr["head_sha"], pr["author"])
+        notes.append(f"有效批准（非作者、针对最新提交）：{approvals or '无'}，需要 ≥{need}")
+        if len(approvals) < need:
+            ok = False; notes.append(f"未满足：有效批准不足 {need} 名")
+        # 指定审查者：只有配置了 bot 账号映射才检查；否则只数“非作者”，并明说没做这项检查
+        bot = author_bot(pr["author"], accounts)
+        if risk in ("R2", "R3") and accounts.get("bots") and bot:
+            allowed = (R3_REVIEWERS if risk == "R3" else R2_REVIEWERS)[bot]
+            got = {author_bot(u, accounts) for u in approvals}
+            missing = [a for a in allowed if a not in got] if risk == "R3" else ([] if got & set(allowed) else allowed)
+            if missing:
+                ok = False; notes.append(f"未满足：{risk} 需要来自 {allowed} 的批准，还缺 {missing}")
+        elif risk in ("R2", "R3"):
+            notes.append("注意：.github/bot-accounts.json 未配置 bot 账号映射，没有核对“指定审查者”，只核对了“非作者”")
 
     if risk == "R3":
         if human_label_ok(events, accounts.get("humans", [])):
-            notes.append(f"已有人工放行标签 {HUMAN_LABEL}")
+            notes.append(f"已有人工放行标签 {HUMAN_LABEL}" + ("（共用账号：无法区分是人还是 bot 加的，靠约定：bot 不得加此标签）" if shared else ""))
         else:
             ok = False; notes.append(f"未满足：R3 须由你加标签 {HUMAN_LABEL}（只认 humans 名单里的人加的）")
     return ok, notes
@@ -122,13 +159,22 @@ def evaluate(pr, files, reviews, events, tasks, accounts):
 
 # ---------- 以下是读取 GitHub 数据的部分（在 Actions 里运行；单元测试不覆盖） ----------
 
+def parse_json_stream(text):
+    """把 gh --paginate 拼出来的“多个 JSON 数组首尾相连”正确解析成一个列表。
+    用 raw_decode 逐个读，不靠正则切分（旧做法遇到内容里恰好有 `] [` 就会切错）。"""
+    dec, i, items, text = json.JSONDecoder(), 0, [], text.strip()
+    while i < len(text):
+        obj, end = dec.raw_decode(text, i)
+        items.extend(obj if isinstance(obj, list) else [obj])
+        i = end
+        while i < len(text) and text[i].isspace(): i += 1
+    return items
+
+
 def gh(path, paginate=False):
     cmd = ["gh", "api", path] + (["--paginate"] if paginate else [])
     out = subprocess.check_output(cmd, text=True)
-    # --paginate 对数组会输出多段 JSON 数组拼接：统一成一个列表
-    if paginate and out.lstrip().startswith("["):
-        return [x for chunk in re.split(r"(?<=\])\s*(?=\[)", out.strip()) for x in json.loads(chunk)]
-    return json.loads(out)
+    return parse_json_stream(out) if paginate else json.loads(out)
 
 
 def load_tasks():
@@ -153,7 +199,8 @@ def main():
     events = [{"event": e["event"], "label": e["label"]["name"], "actor": e["actor"]["login"]}
               for e in gh(f"repos/{repo}/issues/{n}/events?per_page=100", True) if e["event"] in ("labeled", "unlabeled")]
     accounts = json.load(open(".github/bot-accounts.json", encoding="utf-8"))
-    ok, notes = evaluate(pr, files, reviews, events, load_tasks(), accounts)
+    comments = [c["body"] for c in gh(f"repos/{repo}/issues/{n}/comments?per_page=100", True)]
+    ok, notes = evaluate(pr, files, reviews, events, load_tasks(), accounts, comments)
     text = "\n".join(("- " + x) for x in notes)
     print(text)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
