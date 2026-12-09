@@ -7,6 +7,7 @@ import { WorldClockBar } from "./features/world/WorldClockBar";
 import { DeviceMatrix } from "./features/devices/DeviceMatrix";
 import { FollowList } from "./features/cases/FollowList";
 import { CaseBoard } from "./features/cases/CaseBoard";
+import { AchievementCard } from "./features/analysis/AchievementCard";
 
 export function App() {
   return (
@@ -19,6 +20,7 @@ export function App() {
         <FollowList />
         <DeviceMatrix />
         <CaseBoard />
+        <AchievementCard />
         <ChatBox />
       </AuthGate>
     </main>
