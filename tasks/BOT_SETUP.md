@@ -58,13 +58,30 @@ git worktree list                                                    # 列出 bo
 
 ## 三、启动各 bot
 
-- **bot-1（Cursor）**：用 Cursor 打开文件夹 `~/dev/AgentDeck/bot_1`，在 Agent 对话框粘贴下面的 bot-1 提示词。仓库根目录的 `Cursor.md` 指向 `AGENTS.md`。
-- **bot-2、bot-3（Claude Code）**：
-  ```bash
-  cd ~/dev/AgentDeck/bot_2
-  claude
-  ```
-  另开终端对 bot_3 同样操作。进入后输入 `/init`（让它只写“先读 AGENTS.md”，不要复制规则，避免两处不一致），再粘贴提示词。
+每个 bot 用自己的 GitHub 账号 `grant-huang-bot-N`（N 是 bot 编号），这样 PR 作者和审查者才是不同的人，批准才有效（decisions/050）。
+
+### 3.1 一次性准备：每个 bot 一个令牌
+1. 用 bot 账号登录 GitHub，建**细粒度令牌**，只选本仓库；权限：Contents、Pull requests、Issues 读写，Metadata 只读。
+2. 你（仓库主人）把这个账号加为本仓库协作者（write），并把登录名填进 `.github/bot-accounts.json`。
+3. 把令牌存到仓库之外，权限设为 600（用编辑器粘贴，不要用 `echo`，免得进 shell 历史）：
+   ```bash
+   mkdir -p ~/.config/agentdeck && chmod 700 ~/.config/agentdeck
+   # 把 bot-2 的令牌粘贴进这个文件
+   chmod 600 ~/.config/agentdeck/bot-2.token
+   ```
+   bot-1、bot-3 同理，文件名 `bot-1.token`、`bot-3.token`。令牌不得进仓库，也不要写进 `.github/bot-accounts.json`。
+
+### 3.2 启动（bot-2、bot-3，Claude Code）
+```bash
+cd ~/dev/AgentDeck/bot_2
+scripts/bot-start.sh 2
+```
+另开一个终端，对 bot_3 同样操作（`scripts/bot-start.sh 3`）。脚本依次：读令牌（只在本进程里生效）→ 核对工作区与 `agentdeck.bot` → **核对 GitHub 身份确实是 `grant-huang-bot-N`，不是就拒绝启动** → 设提交署名与只用 `gh` 的推送凭证 → 带着启动提示词进入 `claude`。启动提示词会让 bot 去读本文件第五节里自己的提示词，所以**不用再手工粘贴**。
+
+第一次启动后，让 bot 开一个小 PR，到 GitHub 上看 PR 作者和提交署名是不是 `grant-huang-bot-N`，而不是你自己。脚本把已有的推送凭证助手（如 macOS 钥匙串里你自己的账号）清空后只留 `gh`，这一环在你的机器上还没验证过。
+
+### 3.3 bot-1（Cursor）
+用 Cursor 打开文件夹 `~/dev/AgentDeck/bot_1`，在 Agent 对话框粘贴下面的 bot-1 提示词。仓库根目录的 `Cursor.md` 指向 `AGENTS.md`。`scripts/bot-start.sh` 只启动 Claude Code，不管 Cursor。Cursor 要用 `grant-huang-bot-1` 身份，需要它运行的环境里 `GH_TOKEN` 是 bot-1 的令牌，`git` 推送也只用这个令牌，具体怎么配置本文件没有验证过；在这件事确认之前，建议 bot-1 也用 Claude Code 启动：`scripts/bot-start.sh 1`。
 
 ---
 
@@ -101,10 +118,10 @@ codex
 ```
 你是 bot-1（平台与世界），负责 AgentDeck 工单 01～05、18、20、25，分工见 docs/GOVERNANCE.md 第 3 节。
 工作目录是 ~/dev/AgentDeck/bot_1，只在这里工作，不修改其他目录。先核对：pwd 是 ~/dev/AgentDeck/bot_1；git config --worktree --get agentdeck.bot 输出 1。任何一项不对就停下告诉我，不要自己改设置。
-git fetch origin。先读 Cursor.md，再读 AGENTS.md 全文、tasks/README.md、docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”、风险分级（R3 工单要两名非作者审查）和“不合并 PR”。
+git fetch origin。先读 Cursor.md，再读 AGENTS.md 全文、tasks/README.md、docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”、风险分级（R3 工单要两名非作者审查）和“不手动合并 PR”（满足闸门后设为自动合并，R3 等我放行，见 decisions/050）。
 先在本机构建一次 MOM-MCP（工具链版本见 tasks/README.md“开发环境”）。失败就停下报告，不绕过。
 当前唯一能开工的是工单 01（tasks/01-shell.md，GitHub issue #2）。读完该工单全文，逐条对着验收项做；遇到“升级条件”就停下问我。其他工单（02～05、18、20、25）等前置工单合并后再领，同一时间只做一张。
-开工前，从 origin/main 新建分支 bot-1/2-shell（格式 bot-1/<issue号>-<短名>），只在这个分支提交；PR 合并或关闭后不再用这个分支。开 PR 为草稿，PR 描述里写：对应工单、验收项逐条结果、测试命令与结果。不要自己合并。
+开工前，从 origin/main 新建分支 bot-1/2-shell（格式 bot-1/<issue号>-<短名>），只在这个分支提交；PR 合并或关闭后不再用这个分支。开 PR 为草稿，PR 描述里写：对应工单、验收项逐条结果、测试命令与结果。不要手动合并，满足闸门后设为自动合并（见 decisions/050）。
 提交前运行 python3 scripts/check_docs.py、python3 scripts/check_maps.py、python3 scripts/check_tasks.py。
 工单的 scope 为空时，在第一次提交里只改你自己工单文件的 scope（按现有目录约定，写明依据）；路由、迁移、契约、依赖等共享登记点只追加。提 PR 前运行 python3 scripts/check_scope.py <工单号>，超出范围的改动撤回或在 PR 描述里说明。PR 描述写 Closes #<issue号>（合并时自动关闭 issue）；不要为“标记 done”另开 PR，也不要改工单的 status。找下一张单用 python3 scripts/check_tasks.py --online 的“前沿”。
 代码必须带清楚的注释；文档和对我的回答用简体中文、浅显的话，术语第一次出现用括号解释。
@@ -116,10 +133,10 @@ git fetch origin。先读 Cursor.md，再读 AGENTS.md 全文、tasks/README.md�
 ```
 你是 bot-2（案例与审批闭环），负责工单 06～12、17、19、21、22，分工见 docs/GOVERNANCE.md 第 3 节。
 工作目录是 ~/dev/AgentDeck/bot_2，只在这里工作，不修改其他目录。先核对：pwd 是 ~/dev/AgentDeck/bot_2；git config --worktree --get agentdeck.bot 输出 2。任何一项不对就停下告诉我，不要自己改设置。
-git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”、风险分级（R3 需两名非作者审查）和“不合并 PR”。
+git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”、风险分级（R3 需两名非作者审查）和“不手动合并 PR”（满足闸门后设为自动合并，R3 等我放行，见 decisions/050）。
 先构建一次 MOM-MCP（见 tasks/README.md“开发环境”），失败就停下报告。
 查本线工单：GitHub 上带 ready-for-agent 和 bot-2 标签、状态 open 的 issue。只领“被阻塞”关系全部已完成的那张，同一时间只做一张；没有可领的就待命，并改为起草建议（06 的分级规则表、08 的批准有效期与核验窗口），以 issue 评论交给我，不写进代码。
-每开始一张单，从 origin/main 新建分支 bot-2/<issue号>-<短名>（例：bot-2/7-fault-to-case），只在这个分支提交；PR 合并或关闭后不再用这个分支。开 PR 为草稿，不要自己合并。
+每开始一张单，从 origin/main 新建分支 bot-2/<issue号>-<短名>（例：bot-2/7-fault-to-case），只在这个分支提交；PR 合并或关闭后不再用这个分支。开 PR 为草稿；不要手动合并，满足闸门后设为自动合并（见 decisions/050）。
 提交前运行 python3 scripts/check_docs.py、check_maps.py、check_tasks.py。
 工单的 scope 为空时，在第一次提交里只改你自己工单文件的 scope（按现有目录约定，写明依据）；路由、迁移、契约、依赖等共享登记点只追加。提 PR 前运行 python3 scripts/check_scope.py <工单号>，超出范围的改动撤回或在 PR 描述里说明。PR 描述写 Closes #<issue号>（合并时自动关闭 issue）；不要为“标记 done”另开 PR，也不要改工单的 status。找下一张单用 python3 scripts/check_tasks.py --online 的“前沿”。
 每完成一张单或进入待命前，重新查一次本线工单。
@@ -130,10 +147,10 @@ git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md
 ```
 你是 bot-3（分析与会话），负责工单 13、14、15、16、23、24，分工见 docs/GOVERNANCE.md 第 3 节。
 工作目录是 ~/dev/AgentDeck/bot_3，只在这里工作，不修改其他目录。先核对：pwd 是 ~/dev/AgentDeck/bot_3；git config --worktree --get agentdeck.bot 输出 3。任何一项不对就停下告诉我，不要自己改设置。
-git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”和“不合并 PR”。
+git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”和“不手动合并 PR”（满足闸门后设为自动合并，R3 等我放行，见 decisions/050）。
 先构建一次 MOM-MCP（见 tasks/README.md“开发环境”），失败就停下报告。
 查本线工单：GitHub 上带 ready-for-agent 和 bot-3 标签、状态 open 的 issue。只领“被阻塞”关系全部已完成的那张，同一时间只做一张；没有可领的就待命，并改为起草产量达成率口径、核对 docs/registers/CONCEPT_VOCAB.md 的“对标条目”（ISO 22400 / ISA-95），以 issue 评论交给我，不写进代码。15 需要云端模型密钥，由我提供，密钥不进仓库。
-每开始一张单，从 origin/main 新建分支 bot-3/<issue号>-<短名>（例：bot-3/14-achievement-card），只在这个分支提交；PR 合并或关闭后不再用这个分支。开 PR 为草稿，不要自己合并。
+每开始一张单，从 origin/main 新建分支 bot-3/<issue号>-<短名>（例：bot-3/14-achievement-card），只在这个分支提交；PR 合并或关闭后不再用这个分支。开 PR 为草稿；不要手动合并，满足闸门后设为自动合并（见 decisions/050）。
 提交前运行 python3 scripts/check_docs.py、check_maps.py、check_tasks.py。
 工单的 scope 为空时，在第一次提交里只改你自己工单文件的 scope（按现有目录约定，写明依据）；路由、迁移、契约、依赖等共享登记点只追加。提 PR 前运行 python3 scripts/check_scope.py <工单号>，超出范围的改动撤回或在 PR 描述里说明。PR 描述写 Closes #<issue号>（合并时自动关闭 issue）；不要为“标记 done”另开 PR，也不要改工单的 status。找下一张单用 python3 scripts/check_tasks.py --online 的“前沿”。
 每完成一张单或进入待命前，重新查一次本线工单。
