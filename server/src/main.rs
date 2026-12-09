@@ -8,8 +8,7 @@
 //! 启动失败时打印明确原因并以非 0 退出，`make up` 会把原因展示给开发者。
 
 use agentdeck_server::app::{build_router, AppState};
-use agentdeck_server::features::control;
-use agentdeck_server::features::world;
+use agentdeck_server::features::{cases, control, world};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -51,6 +50,8 @@ async fn main() {
     if let Some(c) = controller {
         c.clone()
             .spawn_scheduler(state.clone(), std::time::Duration::from_secs(1));
+        // 案例引擎（工单 06）：世界已接入才启动，经只读通道逐虚拟分钟处理事件
+        cases::spawn_engine(state.clone(), std::time::Duration::from_secs(1));
         let sock = control::socket_path(&data_dir);
         if let Err(e) = control::prepare_socket_dir(&sock) {
             fail(&format!("无法准备后台管理套接字目录：{e}"));

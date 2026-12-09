@@ -2,6 +2,7 @@
 //! 共享注册点：新增特性时，只在下面 `router` 里**追加一行** `.merge(...)`，不要改别的行。
 
 pub mod auth;
+pub mod cases;
 pub mod chat;
 pub mod control;
 pub mod devices;
@@ -20,4 +21,5 @@ pub fn router() -> Router<Arc<AppState>> {
         .merge(chat::routes())
         .merge(world::routes())
         .merge(devices::routes())
+        .merge(cases::routes())
 }

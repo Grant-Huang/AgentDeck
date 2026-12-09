@@ -164,18 +164,21 @@ mod tests {
     }
 
     #[test]
-    fn 代码里的_mock_与登记表逐项一致() {
+    fn 代码里的_mock_都在登记表里且编号一致() {
         let (reqs, table) = read_register();
-        let code: Vec<(String, String)> = MOCKS
-            .iter()
-            .map(|m| (m.id.to_string(), m.mom_mcp.to_string()))
-            .collect();
-        assert_eq!(
-            code, table,
-            "代码里的 Mock 与 M1_SCENARIOS 第 4 节的登记表不一致"
-        );
-        // 每个 Mock 都对应一个真实存在的 MOM-MCP 需求编号
+        // 登记表是多特性共享的（工单 06 起还有 cases/mock.rs 的 fault_event），
+        // 这里只要求**本特性的每一项**都有登记行且需求编号一致；
+        // “表里有、代码里没有”的行由对应特性的测试认领，不归本测试管。
         for m in MOCKS {
+            let row = table
+                .iter()
+                .find(|(id, _)| id == m.id)
+                .unwrap_or_else(|| panic!("Mock {} 没有登记在 M1_SCENARIOS 第 4 节", m.id));
+            assert_eq!(
+                row.1, m.mom_mcp,
+                "Mock {} 登记的需求编号与代码不一致",
+                m.id
+            );
             assert!(
                 reqs.contains(m.mom_mcp),
                 "{} 对应的 {} 不在需求清单里",

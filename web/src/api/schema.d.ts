@@ -199,6 +199,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 待决定案例列表：级别优先（P0→P3），同级别按剩余时限升序（只读，须登录） */
+        get: operations["getCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cases/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 案例引擎的处理耗时度量：每虚拟分钟的处理用时对比预算（只读，须登录） */
+        get: operations["getCaseMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -339,6 +373,70 @@ export interface components {
                         state: string;
                     }[];
                 }[];
+            };
+        };
+        /** @description 一条待决定案例（工单 06）。排序由服务端保证；超时只标红，不自动决定 */
+        CaseDto: {
+            /** @description 案例标识（C- 加自增号，decisions/005） */
+            case_id: string;
+            /** @description 级别 P0～P3（0～3），由程序按已确认规则表判出，模型不能降级 */
+            level: number;
+            /**
+             * @description 案例状态；批准、驳回、搁置、忽略是后续工单的事
+             * @enum {string}
+             */
+            status: "open";
+            /** @description 事件源标识（如 fault_event） */
+            source: string;
+            /** @description 事件类型（如 machine_fault） */
+            event_kind: string;
+            /** @description 事件对象（设备编号等） */
+            object: string;
+            /** @description 判级命中的规则编号（判级留痕见 case_decision_log） */
+            rule_id: string;
+            /** @description 人能读懂的发生说明 */
+            reason: string;
+            /** @description “发生”时间：世界分钟与换算出的第几天几点 */
+            occurred: {
+                minute: number;
+                day: number;
+                hour: number;
+                minute_of_hour: number;
+            };
+            /** @description 案例建立的世界分钟 */
+            created_minute: number;
+            /** @description 决定截止的世界分钟 = 建立时刻 + 级别决定时限（decisions/028） */
+            deadline_minute: number;
+            /** @description 剩余决定时限（虚拟分钟）；世界分钟未知时为 null */
+            remaining_minutes: number | null;
+            /** @description 是否已超时（标红依据）；世界分钟未知时为 null */
+            overdue: boolean | null;
+        };
+        CasesResponse: {
+            /** @enum {string} */
+            status: "success";
+            data: {
+                cases: components["schemas"]["CaseDto"][];
+                /** @description 引擎最近读到的世界分钟；引擎未运行（未接入世界）时为 null */
+                world_minute: number | null;
+            };
+        };
+        CaseMetricsResponse: {
+            /** @enum {string} */
+            status: "success";
+            data: {
+                /** @description 引擎是否已处理过至少一个虚拟分钟 */
+                running: boolean;
+                /** @description 已处理的虚拟分钟数 */
+                ticks: number;
+                /** @description 最近一次处理的世界分钟 */
+                last_world_minute: number | null;
+                /** @description 每虚拟分钟平均处理耗时（毫秒） */
+                avg_ms: number;
+                /** @description 单次最大处理耗时（毫秒） */
+                max_ms: number;
+                /** @description 预算上限（decisions/036 的起始值 20 毫秒） */
+                budget_ms: number;
             };
         };
     };
@@ -632,6 +730,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DevicesResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getCases: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CasesResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getCaseMetrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseMetricsResponse"];
                 };
             };
             default: components["responses"]["Error"];

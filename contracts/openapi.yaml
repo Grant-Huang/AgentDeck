@@ -178,6 +178,32 @@ paths:
                 $ref: "#/components/schemas/DevicesResponse"
         default:
           $ref: "#/components/responses/Error"
+  /api/cases:
+    get:
+      summary: 待决定案例列表：级别优先（P0→P3），同级别按剩余时限升序（只读，须登录）
+      operationId: getCases
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CasesResponse"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/cases/metrics:
+    get:
+      summary: 案例引擎的处理耗时度量：每虚拟分钟的处理用时对比预算（只读，须登录）
+      operationId: getCaseMetrics
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaseMetricsResponse"
+        default:
+          $ref: "#/components/responses/Error"
 components:
   requestBodies:
     Passphrase:
@@ -448,3 +474,103 @@ components:
                       properties:
                         id: { type: string }
                         state: { type: string }
+    CaseDto:
+      type: object
+      description: 一条待决定案例（工单 06）。排序由服务端保证；超时只标红，不自动决定
+      required: [case_id, level, status, source, event_kind, object, rule_id, reason, occurred, created_minute, deadline_minute, remaining_minutes, overdue]
+      properties:
+        case_id:
+          type: string
+          description: 案例标识（C- 加自增号，decisions/005）
+        level:
+          type: integer
+          description: 级别 P0～P3（0～3），由程序按已确认规则表判出，模型不能降级
+          minimum: 0
+          maximum: 3
+        status:
+          type: string
+          enum: [open]
+          description: 案例状态；批准、驳回、搁置、忽略是后续工单的事
+        source:
+          type: string
+          description: 事件源标识（如 fault_event）
+        event_kind:
+          type: string
+          description: 事件类型（如 machine_fault）
+        object:
+          type: string
+          description: 事件对象（设备编号等）
+        rule_id:
+          type: string
+          description: 判级命中的规则编号（判级留痕见 case_decision_log）
+        reason:
+          type: string
+          description: 人能读懂的发生说明
+        occurred:
+          type: object
+          description: “发生”时间：世界分钟与换算出的第几天几点
+          required: [minute, day, hour, minute_of_hour]
+          properties:
+            minute: { type: integer }
+            day: { type: integer }
+            hour: { type: integer }
+            minute_of_hour: { type: integer }
+        created_minute:
+          type: integer
+          description: 案例建立的世界分钟
+        deadline_minute:
+          type: integer
+          description: 决定截止的世界分钟 = 建立时刻 + 级别决定时限（decisions/028）
+        remaining_minutes:
+          type: [integer, "null"]
+          description: 剩余决定时限（虚拟分钟）；世界分钟未知时为 null
+        overdue:
+          type: [boolean, "null"]
+          description: 是否已超时（标红依据）；世界分钟未知时为 null
+    CasesResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [cases, world_minute]
+          properties:
+            cases:
+              type: array
+              items:
+                $ref: "#/components/schemas/CaseDto"
+            world_minute:
+              type: [integer, "null"]
+              description: 引擎最近读到的世界分钟；引擎未运行（未接入世界）时为 null
+    CaseMetricsResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [running, ticks, last_world_minute, avg_ms, max_ms, budget_ms]
+          properties:
+            running:
+              type: boolean
+              description: 引擎是否已处理过至少一个虚拟分钟
+            ticks:
+              type: integer
+              description: 已处理的虚拟分钟数
+            last_world_minute:
+              type: [integer, "null"]
+              description: 最近一次处理的世界分钟
+            avg_ms:
+              type: number
+              description: 每虚拟分钟平均处理耗时（毫秒）
+            max_ms:
+              type: number
+              description: 单次最大处理耗时（毫秒）
+            budget_ms:
+              type: integer
+              description: 预算上限（decisions/036 的起始值 20 毫秒）

@@ -5,6 +5,8 @@ import { HealthPanel } from "./features/health/HealthPanel";
 import { ChatBox } from "./features/chat/ChatBox";
 import { WorldClockBar } from "./features/world/WorldClockBar";
 import { DeviceMatrix } from "./features/devices/DeviceMatrix";
+import { FollowList } from "./features/cases/FollowList";
+import { CaseBoard } from "./features/cases/CaseBoard";
 
 export function App() {
   return (
@@ -14,7 +16,9 @@ export function App() {
       <AuthGate>
         <WorldClockBar />
         <DesktopHome />
+        <FollowList />
         <DeviceMatrix />
+        <CaseBoard />
         <ChatBox />
       </AuthGate>
     </main>
