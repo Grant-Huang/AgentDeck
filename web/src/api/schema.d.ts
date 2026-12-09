@@ -199,6 +199,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/analysis/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 分析目录：已登记的分析（编号、口径版本、所需概念；只读，须登录） */
+        get: operations["getAnalysisCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analysis/chart-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 图表能力卡：已登记的图类型白名单（只读，须登录） */
+        get: operations["getChartCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analysis/production-achievement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 产量达成率数字卡数据（口径 v1.0，决策 051；只读，须登录；工单明细目前是 Mock，见 source） */
+        get: operations["getProductionAchievement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analysis/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按编号调用已登记的分析；未登记返回 E_ANALYSIS_NOT_REGISTERED */
+        get: operations["getAnalysisById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -338,6 +406,82 @@ export interface components {
                         id: string;
                         state: string;
                     }[];
+                }[];
+            };
+        };
+        AnalysisCatalogResponse: {
+            /** @enum {string} */
+            status: "success";
+            data: {
+                /** @description 已登记的分析（decisions/031：登记之后才能被调用） */
+                analyses: {
+                    id: string;
+                    name: string;
+                    /** @description 口径版本；改口径等于新版本，旧结果保留旧版本号 */
+                    caliber_version: string;
+                    /** @description 所需概念（概念词表 C01～C12） */
+                    concepts: string[];
+                    /** @description 口径的确认依据（decisions/ 文件） */
+                    decision: string;
+                }[];
+            };
+        };
+        ChartCardsResponse: {
+            /** @enum {string} */
+            status: "success";
+            data: {
+                /** @description 已登记的图表能力卡（decisions/035：登记即白名单；模型只能指定图类型与数据引用） */
+                cards: {
+                    type_id: string;
+                    version: string;
+                    name: string;
+                    bound_analyses: string[];
+                    /** @description 必带标注（口径版本号、数据时间窗、“仿真”标识） */
+                    required_annotations: string[];
+                }[];
+            };
+        };
+        AchievementResponse: {
+            /** @enum {string} */
+            status: "success";
+            data: {
+                analysis_id: string;
+                /** @description 口径版本（卡上必带标注之一） */
+                caliber_version: string;
+                /** @description “仿真”标识（数字来自仿真世界） */
+                simulated: boolean;
+                /** @description 数据时间窗（仿真当天 0 点 → 当前仿真时刻；卡上必带标注之一） */
+                window: {
+                    from_minute: number;
+                    to_minute: number;
+                    from_label: string;
+                    to_label: string;
+                };
+                /** @description 汇总数值；分母为 0（窗内无已完工工单）时为 null，界面显示“—” */
+                value: null | {
+                    orders: number;
+                    /** @description 计划产出合计（分母） */
+                    planned: number;
+                    /** @description 合格产出合计（分子） */
+                    good: number;
+                    /** @description 达成率，一位小数；超 100 不封顶 */
+                    ratio_percent: number;
+                };
+                /** @description 界面直接显示的文本（如 “96.7%” 或 “—”） */
+                display: string;
+                notes?: string[];
+                /** @description 数据来源；mock 表示工单明细目前是模拟数据，页面必须明确标出 */
+                source: {
+                    /** @enum {string} */
+                    work_orders: "mock" | "real";
+                    /** @enum {string} */
+                    clock: "readonly_channel";
+                };
+                /** @description 仍在使用的 Mock 及其对应的 MOM-MCP 需求编号 */
+                mocks: {
+                    id: string;
+                    what: string;
+                    mom_mcp: string;
                 }[];
             };
         };
@@ -633,6 +777,90 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DevicesResponse"];
                 };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getAnalysisCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisCatalogResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getChartCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChartCardsResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getProductionAchievement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AchievementResponse"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getAnalysisById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 成功（该分析自己的回包形状） */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             default: components["responses"]["Error"];
         };

@@ -5,6 +5,7 @@ import { HealthPanel } from "./features/health/HealthPanel";
 import { ChatBox } from "./features/chat/ChatBox";
 import { WorldClockBar } from "./features/world/WorldClockBar";
 import { DeviceMatrix } from "./features/devices/DeviceMatrix";
+import { AchievementCard } from "./features/analysis/AchievementCard";
 
 export function App() {
   return (
@@ -15,6 +16,7 @@ export function App() {
         <WorldClockBar />
         <DesktopHome />
         <DeviceMatrix />
+        <AchievementCard />
         <ChatBox />
       </AuthGate>
     </main>
