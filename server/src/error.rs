@@ -42,11 +42,15 @@ pub enum ErrorCode {
     WorldUnavailable,
     /// 启动时场景指纹与期望值不一致，已停在发布只读绑定之前（工单 03，不经 HTTP）
     WorldFingerprint,
+    /// 后台控制命令没有口令或口令错误，已拒绝并留痕（工单 05，只经本机管理套接字，不经 HTTP）
+    ControlDenied,
+    /// 后台控制命令需要先确认：回包带确认令牌与待批准卡（工单 05，不经 HTTP）
+    ControlConfirm,
 }
 
 impl ErrorCode {
     /// 全部错误码，登记表的“唯一对照物”。
-    pub const ALL: [ErrorCode; 15] = [
+    pub const ALL: [ErrorCode; 17] = [
         ErrorCode::RouteNoAgent,
         ErrorCode::HttpHost,
         ErrorCode::BadRequest,
@@ -62,6 +66,8 @@ impl ErrorCode {
         ErrorCode::ModelUpstream,
         ErrorCode::WorldUnavailable,
         ErrorCode::WorldFingerprint,
+        ErrorCode::ControlDenied,
+        ErrorCode::ControlConfirm,
     ];
 
     /// 错误码字符串（对外可见）。
@@ -82,6 +88,8 @@ impl ErrorCode {
             ErrorCode::ModelUpstream => "E_MODEL_UPSTREAM",
             ErrorCode::WorldUnavailable => "E_WORLD_UNAVAILABLE",
             ErrorCode::WorldFingerprint => "E_WORLD_FINGERPRINT",
+            ErrorCode::ControlDenied => "E_CONTROL_DENIED",
+            ErrorCode::ControlConfirm => "E_CONTROL_CONFIRM",
         }
     }
 
@@ -103,6 +111,8 @@ impl ErrorCode {
             ErrorCode::ModelUpstream => Some(502),
             ErrorCode::WorldUnavailable => Some(503),
             ErrorCode::WorldFingerprint => None,
+            ErrorCode::ControlDenied => None,
+            ErrorCode::ControlConfirm => None,
         }
     }
 }

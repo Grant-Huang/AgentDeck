@@ -81,6 +81,25 @@ make down                # 停止
 
 **依赖**：除上面的工具链（Rust、Node、Chromium）外，还需要 `git`；能访问 GitHub（读 [MOM-MCP 仓库](https://github.com/Grant-Huang/MOM-MCP)，需有读取权限）和 Rust 包仓库（crates.io）。MOM-MCP 自己的 Rust 版本由它的 `rust-toolchain.toml` 决定，目前也是 1.100.0。
 
+### 后台控制命令（工单 05）
+选场景、启动、停止、调速、重置仿真世界，只能在**本机命令行**里做，桌面没有任何控制入口；每条命令都要输入与桌面登录相同的口令。
+
+```bash
+make up-world                      # 先启动（后台控制只在接入了仿真世界时可用）
+make ctl ARGS="status"             # 看是否在运行、调速比例、世界分钟
+make ctl ARGS="speed 30"           # 调速：每秒推进 30 个虚拟分钟（会先列出待批准卡并要求确认）
+make ctl ARGS="start"              # 启动（须先设置过调速比例）
+make ctl ARGS="stop"               # 停止
+make ctl ARGS="reset"              # 重置回第 1 天 00:00（要确认；重置后保持停止，调速比例保留）
+make ctl ARGS="scenario wa-cnc"    # 选场景（M1 只有 wa-cnc；等于重新打开，要确认）
+```
+- 在终端里会提示输入口令（不回显）。脚本里没有终端时，口令从标准输入第一行读，需确认的命令要加 `--yes`；`--yes` 只是跳过询问，说明和待批准卡仍会打印。
+- 命令不走 HTTP：它们经数据目录 `control/control.sock`（Unix 套接字，目录 700、文件 600，只有本机同一登录用户连得上）。浏览器、登录态、Agent 工具面都碰不到。
+- 没有口令或口令错：命令被拒绝（`E_CONTROL_DENIED`，命令行退出码 2）、留痕、世界不变。留痕里不含口令。
+- 需要确认的命令：第一次返回一次性确认令牌（`E_CONTROL_CONFIRM`）；带令牌再发一次才生效。令牌只对原命令有效、只能用一次、60 秒过期。
+- 调速比例的单位是“每秒推进的虚拟分钟数”（1～600），由服务端的调度循环实际执行，所以首页显示的就是实际用于调度的值。没设置过时显示“未知”。
+- 调度对 MOM-MCP 逐分钟推进（它的 `advance_to` 只接受“下一分钟”）；推进失败会自动停止并留痕，不反复重试。
+
 ## 代码目录（已确认，见 [GOVERNANCE 第 3 节](docs/GOVERNANCE.md)）
 - `server/`：Rust 服务端；按特性分模块放在 `server/src/features/`，数据库与迁移在 `server/src/db/`
 - `web/`：React + TypeScript 前端；按特性分目录放在 `web/src/features/`

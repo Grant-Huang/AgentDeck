@@ -13,6 +13,7 @@
 use super::mcp::McpClient;
 use super::{Alignment, WorldState};
 use crate::error::{ApiError, ErrorCode};
+use crate::features::control::Controller;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
@@ -177,49 +178,126 @@ async fn publish_site_settings(cfg: &WorldConfig, settings_db: &Path) -> Result<
     result.map(|_| ())
 }
 
-/// 第 2 步：用受信通道取得带种子的运行，返回 (运行编号, 实际指纹)。
-async fn open_seeded_run(
+/// 受信通道的会话与它打开的运行。受信通道是能写的那条：现在不再用完即关，
+/// 而是交给后台控制器（`features/control`）持有，用来推进时间、重置。
+pub struct Trusted {
+    /// 受信连接（能调用 advance_to / open_from_base 等写工具）
+    pub client: McpClient,
+    /// 基础运行：重置时从它再派生一个新运行
+    pub base_run: String,
+    /// 带种子的运行：页面读到的就是它
+    pub run_id: String,
+    /// 受信回执里的场景指纹（可能缺失）
+    pub fingerprint: Option<String>,
+}
+
+/// 第 2 步：用受信通道取得带种子的运行（受信通道保持打开，交给调用方）。
+async fn open_trusted(
     cfg: &WorldConfig,
     run_db: &Path,
     settings_db: &Path,
-) -> Result<(String, Option<String>), String> {
+) -> Result<Trusted, String> {
     let mut args = vec!["stdio".to_string(), "--world-execute".to_string()];
     args.extend(common_args(&cfg.site, run_db, settings_db));
-    let mut host = McpClient::spawn(&cfg.mom_bin, &args).await?;
-    let result = async {
-        let base = host
-            .call_ok(
-                "open_scenario",
-                json!({"scenario_id": SCENARIO_ID, "version": SCENARIO_VERSION}),
-            )
-            .await?;
-        let base_id = base["run_id"]
-            .as_str()
-            .ok_or("基础运行缺少 run_id")?
-            .to_string();
-        // 幂等键只含种子：同种子重试得到同一运行；每次启动前工作目录已清空，所以不会串到旧运行
-        let run = host
-            .call_ok(
-                "open_from_base",
-                json!({"run_id": base_id, "idempotency_key": format!("agentdeck-seed-{}", cfg.seed),
-                       "seed": cfg.seed}),
-            )
-            .await?;
-        let run_id = run["run_id"].as_str().ok_or("运行缺少 run_id")?.to_string();
-        let fp = run
-            .get("scenario_fingerprint")
-            .and_then(|v| v.as_str())
-            .map(str::to_string);
-        Ok::<_, String>((run_id, fp))
-    }
-    .await;
-    host.close().await;
-    result
+    let mut client = McpClient::spawn(&cfg.mom_bin, &args).await?;
+    let base = client
+        .call_ok(
+            "open_scenario",
+            json!({"scenario_id": SCENARIO_ID, "version": SCENARIO_VERSION}),
+        )
+        .await?;
+    let base_run = base["run_id"]
+        .as_str()
+        .ok_or("基础运行缺少 run_id")?
+        .to_string();
+    let (run_id, fingerprint) = derive_run(&mut client, &base_run, cfg.seed, "start").await?;
+    Ok(Trusted {
+        client,
+        base_run,
+        run_id,
+        fingerprint,
+    })
 }
 
-/// 一条命令的核心：准备世界、核对指纹、发布只读绑定，返回可用的世界状态。
+/// 从基础运行派生一个带种子的独立运行，返回 (运行编号, 指纹)。
+/// 幂等键含 `tag` 与种子：同一个 tag 重试得到同一运行；重置时 tag 不同，得到全新运行。
+async fn derive_run(
+    client: &mut McpClient,
+    base_run: &str,
+    seed: u64,
+    tag: &str,
+) -> Result<(String, Option<String>), String> {
+    let run = client
+        .call_ok(
+            "open_from_base",
+            json!({"run_id": base_run, "idempotency_key": format!("agentdeck-{tag}-seed-{seed}"),
+                   "seed": seed}),
+        )
+        .await?;
+    let run_id = run["run_id"].as_str().ok_or("运行缺少 run_id")?.to_string();
+    let fp = run
+        .get("scenario_fingerprint")
+        .and_then(|v| v.as_str())
+        .map(str::to_string);
+    Ok((run_id, fp))
+}
+
+/// 第 4 步：为某个运行启动只读连接，并读一次确认绑定可用。
+async fn open_reader(
+    cfg: &WorldConfig,
+    run_db: &Path,
+    settings_db: &Path,
+    run_id: &str,
+) -> Result<McpClient, ApiError> {
+    let mut args = vec![
+        "stdio".to_string(),
+        "--world-read-only".to_string(),
+        "--world-read-run".to_string(),
+        run_id.to_string(),
+    ];
+    args.extend(common_args(&cfg.site, run_db, settings_db));
+    let mut reader = McpClient::spawn(&cfg.mom_bin, &args)
+        .await
+        .map_err(|e| unavailable(format!("启动只读通道失败：{e}")))?;
+    // 先读一次，确认绑定确实可用，再对外宣布
+    reader
+        .call_ok("get_run", json!({"run_id": run_id}))
+        .await
+        .map_err(|e| unavailable(format!("只读通道自检失败：{e}")))?;
+    Ok(reader)
+}
+
+/// 重置用：从基础运行派生全新运行（`tag` 每次不同），核对指纹，换一条新的只读连接。
+/// 指纹不一致时不发布新绑定。返回 (新运行编号, 新只读连接, 对齐状态)。
+pub async fn reopen_run(
+    cfg: &WorldConfig,
+    work_dir: &Path,
+    trusted: &mut McpClient,
+    base_run: &str,
+    tag: &str,
+) -> Result<(String, McpClient, Alignment), ApiError> {
+    let (run_id, fingerprint) = derive_run(trusted, base_run, cfg.seed, tag)
+        .await
+        .map_err(|e| unavailable(format!("重新打开仿真运行失败：{e}")))?;
+    let alignment =
+        compare_fingerprint(cfg.expected_fingerprint.as_deref(), fingerprint.as_deref())
+            .map_err(|summary| ApiError::new(ErrorCode::WorldFingerprint, summary))?;
+    let reader = open_reader(
+        cfg,
+        &work_dir.join("runs.sqlite"),
+        &work_dir.join("settings.sqlite"),
+        &run_id,
+    )
+    .await?;
+    Ok((run_id, reader, alignment))
+}
+
+/// 准备世界、核对指纹、发布只读绑定，返回可用的世界状态与后台控制器。
 /// `work_dir` 是 MOM-MCP 专用目录（运行库、设置库），每次启动都会清空重建，保证可重现。
-pub async fn start(cfg: &WorldConfig, work_dir: &Path) -> Result<WorldState, ApiError> {
+pub async fn start_with_control(
+    cfg: &WorldConfig,
+    work_dir: &Path,
+) -> Result<(WorldState, Controller), ApiError> {
     // 每次从干净状态开始：同场景同种子两次启动，读数才会一致
     if work_dir.exists() {
         std::fs::remove_dir_all(work_dir)
@@ -233,37 +311,29 @@ pub async fn start(cfg: &WorldConfig, work_dir: &Path) -> Result<WorldState, Api
     publish_site_settings(cfg, &settings_db)
         .await
         .map_err(|e| unavailable(format!("准备站点设置失败：{e}")))?;
-    let (run_id, fingerprint) = open_seeded_run(cfg, &run_db, &settings_db)
+    let trusted = open_trusted(cfg, &run_db, &settings_db)
         .await
         .map_err(|e| unavailable(format!("打开仿真运行失败：{e}")))?;
 
     // 指纹核对必须在发布只读绑定之前
-    let alignment =
-        compare_fingerprint(cfg.expected_fingerprint.as_deref(), fingerprint.as_deref())
-            .map_err(|summary| ApiError::new(ErrorCode::WorldFingerprint, summary))?;
+    let alignment = compare_fingerprint(
+        cfg.expected_fingerprint.as_deref(),
+        trusted.fingerprint.as_deref(),
+    )
+    .map_err(|summary| ApiError::new(ErrorCode::WorldFingerprint, summary))?;
 
     // 发布绑定：只读连接 + 唯一运行
-    let mut args = vec![
-        "stdio".to_string(),
-        "--world-read-only".to_string(),
-        "--world-read-run".to_string(),
-        run_id.clone(),
-    ];
-    args.extend(common_args(&cfg.site, &run_db, &settings_db));
-    let mut reader = McpClient::spawn(&cfg.mom_bin, &args)
-        .await
-        .map_err(|e| unavailable(format!("启动只读通道失败：{e}")))?;
-    // 先读一次，确认绑定确实可用，再对外宣布
-    reader
-        .call_ok("get_run", json!({"run_id": run_id}))
-        .await
-        .map_err(|e| unavailable(format!("只读通道自检失败：{e}")))?;
-    Ok(WorldState::connected(
-        reader,
-        run_id,
-        alignment,
-        cfg.sim_speed,
-    ))
+    let reader = open_reader(cfg, &run_db, &settings_db, &trusted.run_id).await?;
+    let world = WorldState::connected(reader, trusted.run_id.clone(), alignment, cfg.sim_speed);
+    let controller = Controller::new(cfg.clone(), work_dir.to_path_buf(), trusted);
+    Ok((world, controller))
+}
+
+/// 只启动世界、不要后台控制器（03 的接口，测试和只读场景用）：控制器随即关闭受信通道。
+pub async fn start(cfg: &WorldConfig, work_dir: &Path) -> Result<WorldState, ApiError> {
+    let (world, controller) = start_with_control(cfg, work_dir).await?;
+    controller.shutdown().await;
+    Ok(world)
 }
 
 #[cfg(test)]

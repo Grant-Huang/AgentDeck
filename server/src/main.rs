@@ -8,6 +8,7 @@
 //! 启动失败时打印明确原因并以非 0 退出，`make up` 会把原因展示给开发者。
 
 use agentdeck_server::app::{build_router, AppState};
+use agentdeck_server::features::control;
 use agentdeck_server::features::world;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -29,15 +30,39 @@ async fn main() {
         Err(e) => fail(&e.message),
     };
     // 接入仿真世界：配置了 MOM-MCP 才启动；失败（含指纹不一致）就停在这里并说明原因
+    // 同时拿到后台控制器（工单 05）：它接管受信通道，负责调度推进与后台命令
+    let mut controller = None;
     match world::launch::WorldConfig::from_env() {
-        Ok(Some(cfg)) => match world::launch::start(&cfg, &data_dir.join("mom")).await {
-            Ok(w) => state.world = w,
-            Err(e) => fail(&format!("{}：{}", e.code.as_str(), e.message)),
-        },
+        Ok(Some(cfg)) => {
+            match world::launch::start_with_control(&cfg, &data_dir.join("mom")).await {
+                Ok((w, c)) => {
+                    state.world = w;
+                    controller = Some(Arc::new(c));
+                }
+                Err(e) => fail(&format!("{}：{}", e.code.as_str(), e.message)),
+            }
+        }
         Ok(None) => println!("未配置 AGENTDECK_MOM_BIN：不接入仿真世界，世界时钟显示来源不可用"),
         Err(e) => fail(&e.message),
     }
     let state = Arc::new(state);
+    // 后台控制：调度循环（每秒一拍）+ 本机管理套接字。套接字放在 0700 的专用目录里，
+    // 文件本身 600；桌面没有任何控制入口（见 features/control）
+    if let Some(c) = controller {
+        c.clone()
+            .spawn_scheduler(state.clone(), std::time::Duration::from_secs(1));
+        let sock = control::socket_path(&data_dir);
+        if let Err(e) = control::prepare_socket_dir(&sock) {
+            fail(&format!("无法准备后台管理套接字目录：{e}"));
+        }
+        if let Err(e) = control::socket::serve(c, state.clone(), sock.clone()).await {
+            fail(&format!("无法监听后台管理套接字 {}：{e}", sock.display()));
+        }
+        println!(
+            "后台管理套接字：{}（用 make ctl 或 agentdeck-ctl 连接）",
+            sock.display()
+        );
+    }
 
     let addr = format!("127.0.0.1:{port}");
     let listener = match tokio::net::TcpListener::bind(&addr).await {
