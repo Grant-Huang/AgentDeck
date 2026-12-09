@@ -1,0 +1,12 @@
+name: p4-review
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
+  pull_request_review:
+    types: [submitted, dismissed, edited]
+
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
