@@ -1,0 +1,16 @@
+name: p2-perm
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  statuses: write
+
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
