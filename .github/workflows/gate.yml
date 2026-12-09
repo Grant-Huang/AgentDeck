@@ -12,6 +12,10 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, labeled, unlabeled]
   pull_request_review:
     types: [submitted, dismissed, edited]
+  # 共用账号模式的审查结论是 PR 评论里的 [review] 行，评论不会触发上面两种事件（演练实测），所以单独监听。
+  # issue_comment 用的是默认分支上的工作流版本；只在评论含 [review] 且评论在 PR 上时才跑。
+  issue_comment:
+    types: [created, edited, deleted]
 
 permissions:
   contents: read
@@ -20,21 +24,22 @@ permissions:
   statuses: write
 
 concurrency:
-  group: gate-${{ github.event.pull_request.number }}
+  group: gate-${{ github.event.pull_request.number || github.event.issue.number }}
   cancel-in-progress: true
 
 jobs:
   gate-run:
     name: gate-run
     runs-on: ubuntu-latest
+    if: github.event_name != 'issue_comment' || (github.event.issue.pull_request && contains(github.event.comment.body, '[review]'))
     steps:
       - uses: actions/checkout@v4
         with:
           # 明确检出基线分支，而不是 PR 分支
-          ref: ${{ github.event.pull_request.base.ref }}
+          ref: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
       - run: python3 scripts/ci_gate.py
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
           POST_STATUS: "1"

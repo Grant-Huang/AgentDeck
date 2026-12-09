@@ -165,6 +165,19 @@ paths:
                 $ref: "#/components/schemas/WorldCapabilitiesResponse"
         default:
           $ref: "#/components/responses/Error"
+  /api/devices:
+    get:
+      summary: 设备矩阵：24 台设备按机型分组及状态（只读，须登录；目前清单与状态都是 Mock，见 source）
+      operationId: getDevices
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DevicesResponse"
+        default:
+          $ref: "#/components/responses/Error"
 components:
   requestBodies:
     Passphrase:
@@ -378,3 +391,60 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/WorldCapability"
+    DevicesResponse:
+      type: object
+      required: [status, data]
+      properties:
+        status:
+          type: string
+          enum: [success]
+        data:
+          type: object
+          required: [source, mocks, states, groups]
+          properties:
+            source:
+              type: object
+              required: [roster, states]
+              description: 数据来源；mock 表示目前是模拟数据，页面必须明确标出
+              properties:
+                roster:
+                  type: string
+                  enum: [mock, real]
+                states:
+                  type: string
+                  enum: [mock, real]
+            mocks:
+              type: array
+              description: 仍在使用的 Mock 及其对应的 MOM-MCP 需求编号（登记表见 M1_SCENARIOS 第 4 节）
+              items:
+                type: object
+                required: [id, what, mom_mcp]
+                properties:
+                  id: { type: string }
+                  what: { type: string }
+                  mom_mcp: { type: string }
+            states:
+              type: array
+              description: 8 种设备状态的图例，顺序固定
+              items:
+                type: object
+                required: [id, label]
+                properties:
+                  id: { type: string }
+                  label: { type: string }
+            groups:
+              type: array
+              items:
+                type: object
+                required: [kind, label, devices]
+                properties:
+                  kind: { type: string }
+                  label: { type: string }
+                  devices:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, state]
+                      properties:
+                        id: { type: string }
+                        state: { type: string }
