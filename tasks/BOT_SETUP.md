@@ -10,7 +10,7 @@
 | bot-3 | Claude Code | AgentDeck | `~/dev/AgentDeck/bot_3` | 工单 13～16、23、24 |
 | bot-4 | Codex | MOM-MCP | `~/dev/MOM-MCP/bot_4` | MOM-MCP 线，先回复 #248 |
 
-**通用规则**：每个 bot 只在自己的工作区里干活；一张单一个分支；PR 开成草稿；**不手动合并 PR**（满足闸门后设为自动合并，R3 等你放行）；遇到工单里“升级条件”写的情况就停下问你。
+**通用规则**：每个 bot 只在自己的工作区里干活；一张单一个分支；PR 开成草稿；**不手动合并 PR**（满足闸门后设为自动合并，R3 等你放行）；遇到工单里“升级条件”写的情况就停下问你；**凡需要你人工审批、确认或拍板的事，必须单独发一条以“【需要你审批】”开头的评论并打 `needs-user` 标签**（格式见 tasks/README 全局规则 8），不得夹在交付说明里。
 
 **已核对与未核对**：下面用到的分支名、标签、文件名都核对过（AgentDeck 默认分支 `main`；MOM-MCP 默认分支 `master`；标签 `ready-for-agent`、`bot-1`～`bot-3`）。Cursor 与 Codex 会不会自动读取 `Cursor.md` / `AGENTS.md` 没有在本环境验证，所以提示词里都让它们**明确去读**这些文件。
 
@@ -125,7 +125,7 @@ git fetch origin。先读 Cursor.md，再读 AGENTS.md 全文、tasks/README.md�
 ### bot-2（Claude Code）
 
 ```
-你是 bot-2（案例与审批闭环），负责工单 06～12、17、19、21、22，分工见 docs/GOVERNANCE.md 第 3 节。
+你是 bot-2（业务事件与审批闭环），负责工单 06～12、17、19、21、22，分工见 docs/GOVERNANCE.md 第 3 节。
 工作目录是 ~/dev/AgentDeck/bot_2，只在这里工作，不修改其他目录。先核对：pwd 是 ~/dev/AgentDeck/bot_2；git config --worktree --get agentdeck.bot 输出 2。任何一项不对就停下告诉我，不要自己改设置。
 git fetch origin，读 AGENTS.md 全文、tasks/README.md 和 docs/GOVERNANCE.md 第 3 节，重点是“一张单一个分支”、风险分级（R3 需两名非作者审查）和“不手动合并 PR”（满足闸门后设为自动合并，R3 等我放行，见 decisions/050）。
 先构建一次 MOM-MCP（见 tasks/README.md“开发环境”），失败就停下报告。
