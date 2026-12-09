@@ -58,30 +58,24 @@ git worktree list                                                    # 列出 bo
 
 ## 三、启动各 bot
 
-每个 bot 用自己的 GitHub 账号 `grant-huang-bot-N`（N 是 bot 编号），这样 PR 作者和审查者才是不同的人，批准才有效（decisions/050）。
+**当前是共用账号模式**：所有 bot 与你共用同一个 GitHub 账号（为每个 bot 单建账号没有成功，decisions/050）。所以不需要令牌，也不换登录；本机的 `gh` 和 git 用你自己的账号即可。代价是：GitHub 无法区分是谁做的，bot 之间的“独立审查”靠约定，见 decisions/050 的“局限”。bot 在每条评论、每个 PR 描述开头写上 `【bot-N】`，审查结论按 decisions/050 写成 `[review]` 行。
 
-### 3.1 一次性准备：每个 bot 一个令牌
-1. 用 bot 账号登录 GitHub，建**细粒度令牌**，只选本仓库；权限：Contents、Pull requests、Issues 读写，Metadata 只读。
-2. 你（仓库主人）把这个账号加为本仓库协作者（write），并把登录名填进 `.github/bot-accounts.json`。
-3. 把令牌存到仓库之外，权限设为 600（用编辑器粘贴，不要用 `echo`，免得进 shell 历史）：
-   ```bash
-   mkdir -p ~/.config/agentdeck && chmod 700 ~/.config/agentdeck
-   # 把 bot-2 的令牌粘贴进这个文件
-   chmod 600 ~/.config/agentdeck/bot-2.token
-   ```
-   bot-1、bot-3 同理，文件名 `bot-1.token`、`bot-3.token`。令牌不得进仓库，也不要写进 `.github/bot-accounts.json`。
+### 3.1 一次性准备
+本机已登录 `gh`（`gh auth login`），并设置了 git 的邮箱：
+```bash
+gh api user --jq .login        # 能显示你的 GitHub 登录名
+git config user.email          # 有输出
+```
 
 ### 3.2 启动（bot-2、bot-3，Claude Code）
 ```bash
 cd ~/dev/AgentDeck/bot_2
 scripts/bot-start.sh 2
 ```
-另开一个终端，对 bot_3 同样操作（`scripts/bot-start.sh 3`）。脚本依次：读令牌（只在本进程里生效）→ 核对工作区与 `agentdeck.bot` → **核对 GitHub 身份确实是 `grant-huang-bot-N`，不是就拒绝启动** → 设提交署名与只用 `gh` 的推送凭证 → 带着启动提示词进入 `claude`。启动提示词会让 bot 去读本文件第五节里自己的提示词，所以**不用再手工粘贴**。
-
-第一次启动后，让 bot 开一个小 PR，到 GitHub 上看 PR 作者和提交署名是不是 `grant-huang-bot-N`，而不是你自己。脚本把已有的推送凭证助手（如 macOS 钥匙串里你自己的账号）清空后只留 `gh`，这一环在你的机器上还没验证过。
+另开一个终端，对 bot_3 同样操作（`scripts/bot-start.sh 3`）。脚本依次：核对工作区与 `agentdeck.bot` → 确认 `gh` 已登录 → 把提交署名设为 `bot-N`（只对本进程生效，邮箱沿用你本机 git 的设置）→ 带着启动提示词进入 `claude`。启动提示词会让 bot 去读本文件第五节里自己的提示词，所以**不用再手工粘贴**。
 
 ### 3.3 bot-1（Cursor）
-用 Cursor 打开文件夹 `~/dev/AgentDeck/bot_1`，在 Agent 对话框粘贴下面的 bot-1 提示词。仓库根目录的 `Cursor.md` 指向 `AGENTS.md`。`scripts/bot-start.sh` 只启动 Claude Code，不管 Cursor。Cursor 要用 `grant-huang-bot-1` 身份，需要它运行的环境里 `GH_TOKEN` 是 bot-1 的令牌，`git` 推送也只用这个令牌，具体怎么配置本文件没有验证过；在这件事确认之前，建议 bot-1 也用 Claude Code 启动：`scripts/bot-start.sh 1`。
+用 Cursor 打开文件夹 `~/dev/AgentDeck/bot_1`，在 Agent 对话框粘贴下面的 bot-1 提示词，并补上 `scripts/bot-start.sh` 提示词里与共用账号相关的几条（评论开头写 `【bot-1】`、审查写 `[review]` 行、不得自己加 `human-approved`）。仓库根目录的 `Cursor.md` 指向 `AGENTS.md`。`scripts/bot-start.sh` 只启动 Claude Code，不管 Cursor；想用同一个脚本，可以让 bot-1 也用 Claude Code 启动：`scripts/bot-start.sh 1`。
 
 ---
 
